@@ -11,7 +11,7 @@ const I18N = {
  "en": {
   "nav.work": "Work",
   "nav.services": "Services",
-  "nav.studio": "Studio",
+  "nav.studio": "Practice",
   "nav.contact": "Contact",
   "nav.menu": "Menu",
   "nav.close": "Close",
@@ -29,8 +29,13 @@ const I18N = {
   "s3.text": "Before you buy: what can be built or changed, what the planning rules allow and roughly what it would cost.",
   "s4.title": "Technical services",
   "s4.text": "Energy-efficiency advice and certificates, change of use and technical documentation.",
-  "studio.p1": "<strong>muur</strong> is an architecture studio in Valencia. We have 14 years of experience and have worked on projects in Spain, the United Kingdom and the Netherlands.",
-  "studio.p2": "We work in Spanish, English and (a little) Dutch, and we put every decision in writing.",
+  "studio.title": "Practice and Mission",
+  "hero.p1": "<strong>muur</strong> is an architecture practice in Valencia, with 14 years of experience on projects in Spain, the United Kingdom, the Netherlands and South America.",
+  "hero.p2": "We design single-family houses and apartment buildings for private clients and small and medium-sized developers.",
+  "hero.p3": "We also work with freelancers and businesses on renovations, changes of use and new builds, and help them improve the energy efficiency, functionality and comfort of their premises and offices.",
+  "hero.p4": "The client's budget is one of the foundations of our projects: it guides the design, the structure and the construction details, and also what the building will cost to run and maintain.",
+  "studio.p1": "<strong>muur</strong> is an architecture practice in Valencia. We have 14 years of experience and have worked on projects in Spain, the United Kingdom, the Netherlands and South America.",
+  "studio.p2": "We work in Spanish, English and (a little) Dutch.",
   "contact.text": "Tell us what you want to do and where, and we will call you for a first conversation.",
   "ch.email": "Email",
   "ch.phone": "Phone",
@@ -41,12 +46,30 @@ const I18N = {
   "f.type": "What do you need?",
   "f.name": "Name",
   "f.email": "Email",
-  "f.budget": "Budget",
+  "f.inv": "Planned investment",
+  "i1": "Up to €50,000",
+  "i2": "€50,000 – 100,000",
+  "i3": "€100,000 – 250,000",
+  "i4": "€250,000 – 500,000",
+  "i5": "More than €500,000",
   "b0": "Select",
-  "b1": "Up to €100,000",
-  "b2": "€100,000 – 250,000",
-  "b3": "€250,000 – 500,000",
-  "b4": "More than €500,000",
+  "loc.s0": "Where is the project?",
+  "loc.s1": "Where do you want to build?",
+  "loc.s2": "Where is the home?",
+  "loc.s3": "Where is the plot or property?",
+  "loc.s4": "Where is the property?",
+  "f.prov": "Province",
+  "f.muni": "Municipality",
+  "f.stage": "What stage is your project at?",
+  "st.s1.1": "Looking for a plot",
+  "st.s1.2": "Plot in view (offer or deposit)",
+  "st.s1.3": "I already own the plot",
+  "st.s1.4": "I have a design and need site supervision",
+  "st.s2.1": "Looking for a home",
+  "st.s2.2": "Home in view (offer or deposit)",
+  "st.s2.3": "I already own the home",
+  "st.s3.1": "Thinking about buying",
+  "st.s3.2": "It's already mine",
   "f.msg": "Message",
   "f.msg.ph": "What would you like to do, and when?",
   "f.privacy": "We use your details only to answer your enquiry. More in our <a href=\"privacidad.html\">privacy policy</a> (in Spanish).",
@@ -127,8 +150,13 @@ const I18N = {
   "s3.text": "Voordat je koopt: wat er gebouwd of veranderd kan worden, wat de regels toestaan en wat het ongeveer kost.",
   "s4.title": "Technische diensten",
   "s4.text": "Advies over energiebesparing en energielabels, wijziging van gebruik en technische documentatie.",
-  "studio.p1": "<strong>muur</strong> is een architectenbureau in Valencia. We hebben 14 jaar ervaring en werkten mee aan projecten in Spanje, het Verenigd Koninkrijk en Nederland.",
-  "studio.p2": "We werken in het Spaans, Engels en (een beetje) Nederlands, en we leggen elke beslissing schriftelijk vast.",
+  "studio.title": "Studio en Missie",
+  "hero.p1": "<strong>muur</strong> is een architectenbureau in Valencia, met 14 jaar ervaring met projecten in Spanje, het Verenigd Koninkrijk, Nederland en Zuid-Amerika.",
+  "hero.p2": "We ontwerpen eengezinswoningen en appartementengebouwen voor particulieren en kleine en middelgrote ontwikkelaars.",
+  "hero.p3": "Daarnaast werken we voor zzp'ers en ondernemers aan verbouwingen, bestemmingswijzigingen en nieuwbouw, en helpen we hen hun bedrijfsruimtes en kantoren energiezuiniger, functioneler en comfortabeler te maken.",
+  "hero.p4": "Het budget van de klant is een van de pijlers van onze projecten: het stuurt het ontwerp, de constructie en de bouwkundige oplossingen, en ook wat het gebouw later kost in gebruik en onderhoud.",
+  "studio.p1": "<strong>muur</strong> is een architectenbureau in Valencia. We hebben 14 jaar ervaring en hebben gewerkt aan projecten in Spanje, het Verenigd Koninkrijk, Nederland en Zuid-Amerika.",
+  "studio.p2": "We werken in het Spaans, Engels en (een beetje) Nederlands.",
   "contact.text": "Vertel ons wat je wilt doen en waar, dan bellen we je voor een eerste gesprek.",
   "ch.email": "E-mail",
   "ch.phone": "Telefoon",
@@ -139,12 +167,30 @@ const I18N = {
   "f.type": "Waar ben je naar op zoek?",
   "f.name": "Naam",
   "f.email": "E-mail",
-  "f.budget": "Budget",
+  "f.inv": "Geplande investering",
+  "i1": "Tot € 50.000",
+  "i2": "€ 50.000 – 100.000",
+  "i3": "€ 100.000 – 250.000",
+  "i4": "€ 250.000 – 500.000",
+  "i5": "Meer dan € 500.000",
   "b0": "Kies",
-  "b1": "Tot € 100.000",
-  "b2": "€ 100.000 – 250.000",
-  "b3": "€ 250.000 – 500.000",
-  "b4": "Meer dan € 500.000",
+  "loc.s0": "Waar is het project?",
+  "loc.s1": "Waar wil je bouwen?",
+  "loc.s2": "Waar staat de woning?",
+  "loc.s3": "Waar ligt de kavel of woning?",
+  "loc.s4": "Waar staat het pand?",
+  "f.prov": "Provincie",
+  "f.muni": "Gemeente",
+  "f.stage": "In welke fase is je project?",
+  "st.s1.1": "Op zoek naar een kavel",
+  "st.s1.2": "Kavel op het oog (bod of aanbetaling)",
+  "st.s1.3": "Ik heb de kavel al",
+  "st.s1.4": "Ik heb een ontwerp en zoek bouwdirectie",
+  "st.s2.1": "Op zoek naar een woning",
+  "st.s2.2": "Woning op het oog (bod of aanbetaling)",
+  "st.s2.3": "Ik heb de woning al",
+  "st.s3.1": "Ik overweeg te kopen",
+  "st.s3.2": "Het is al van mij",
   "f.msg": "Bericht",
   "f.msg.ph": "Wat wil je doen, en wanneer?",
   "f.privacy": "We gebruiken je gegevens alleen om je aanvraag te beantwoorden. Meer in ons <a href=\"privacidad.html\">privacybeleid</a> (in het Spaans).",
@@ -225,8 +271,13 @@ const I18N = {
   "s3.text": "Antes de comprar: qué se puede construir o cambiar, qué permite la normativa y cuánto costaría.",
   "s4.title": "Servicios técnicos",
   "s4.text": "Asesoría y certificados de eficiencia energética, cambios de uso y documentación técnica.",
-  "studio.p1": "<strong>muur</strong> es un estudio de arquitectura en Valencia. Tenemos 14 años de experiencia y hemos participado en proyectos en España, Reino Unido y Países Bajos.",
-  "studio.p2": "Trabajamos en español, inglés y (un poco de) holandés, y dejamos cada decisión por escrito.",
+  "studio.title": "Estudio y Misión",
+  "hero.p1": "<strong>muur</strong> es un estudio de arquitectura en Valencia, con 14 años de experiencia en proyectos en España, Reino Unido, Países Bajos y Sudamérica.",
+  "hero.p2": "Proyectamos viviendas unifamiliares y edificios plurifamiliares para particulares y promotoras pequeñas y medianas.",
+  "hero.p3": "También trabajamos con autónomos y negocios en reformas, cambios de uso y obras nuevas, y les ayudamos con mejoras de eficiencia energética, funcionamiento y confort de sus locales y oficinas.",
+  "hero.p4": "El presupuesto del cliente es uno de los pilares sobre los que fundamentamos nuestros proyectos: orienta el diseño, la estructura y las soluciones constructivas, y también lo que costará mantener y usar el edificio.",
+  "studio.p1": "<strong>muur</strong> es un estudio de arquitectura en Valencia. Tenemos 14 años de experiencia y hemos trabajado en proyectos en España, Reino Unido, Países Bajos y Sudamérica.",
+  "studio.p2": "Trabajamos en español, inglés y (un poco de) holandés.",
   "contact.text": "Cuéntanos qué quieres hacer y dónde, y te llamamos para una primera conversación.",
   "ch.email": "Email",
   "ch.phone": "Teléfono",
@@ -237,12 +288,30 @@ const I18N = {
   "f.type": "¿Qué necesitas?",
   "f.name": "Nombre",
   "f.email": "Email",
-  "f.budget": "Presupuesto",
+  "f.inv": "Inversión prevista",
+  "i1": "Hasta 50.000 €",
+  "i2": "50.000 – 100.000 €",
+  "i3": "100.000 – 250.000 €",
+  "i4": "250.000 – 500.000 €",
+  "i5": "Más de 500.000 €",
   "b0": "Selecciona",
-  "b1": "Hasta 100.000 €",
-  "b2": "100.000 – 250.000 €",
-  "b3": "250.000 – 500.000 €",
-  "b4": "Más de 500.000 €",
+  "loc.s0": "¿Dónde está el proyecto?",
+  "loc.s1": "¿Dónde quieres construir?",
+  "loc.s2": "¿Dónde está la vivienda?",
+  "loc.s3": "¿Dónde está el terreno o la vivienda?",
+  "loc.s4": "¿Dónde está el inmueble?",
+  "f.prov": "Provincia",
+  "f.muni": "Municipio",
+  "f.stage": "¿En qué fase está tu proyecto?",
+  "st.s1.1": "Buscando terreno",
+  "st.s1.2": "Terreno en vista (oferta o arras)",
+  "st.s1.3": "Ya tengo el terreno",
+  "st.s1.4": "Tengo proyecto, busco dirección de obra",
+  "st.s2.1": "Buscando vivienda",
+  "st.s2.2": "Vivienda en vista (oferta o arras)",
+  "st.s2.3": "Ya tengo la vivienda",
+  "st.s3.1": "Estoy valorando comprar",
+  "st.s3.2": "Ya es mío",
   "f.msg": "Mensaje",
   "f.msg.ph": "¿Qué te gustaría hacer y para cuándo?",
   "f.privacy": "Usamos tus datos solo para responder a tu consulta. Más información en la <a href=\"privacidad.html\">política de privacidad</a>.",
@@ -318,6 +387,7 @@ function applyLang(lang) {
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
   document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
   try { localStorage.setItem("muur-lang", lang); } catch (e) {}
+  if (typeof updateEnquiry === "function" && document.getElementById("f-stage")) updateEnquiry();
   optical();
 }
 
@@ -370,7 +440,7 @@ if (menuBtn && mainNav) {
 /* services preselect the form */
 document.querySelectorAll("[data-service]").forEach(a => a.addEventListener("click", () => {
   const r = document.querySelector('input[name="ptype"][value="' + a.dataset.service + '"]');
-  if (r) r.checked = true;
+  if (r) { r.checked = true; updateEnquiry(); }
 }));
 
 /* copy buttons */
@@ -385,6 +455,26 @@ document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () =
   try { navigator.clipboard.writeText(txt).then(() => { b.textContent = tr("copied"); reset(); }, fallback); } catch (e) { fallback(); }
 }));
 
+/* contact form: location, stage and investment adapt to the chosen service */
+function updateEnquiry() {
+  const STAGES = { s1: 4, s2: 3, s3: 2 };   /* number of stage options per service */
+  const ST_ES = I18N.es;                     /* values are sent in Spanish so the inbox reads the same in any language */
+  const f = document.getElementById("enquiry"); if (!f) return;
+  const c = f.querySelector('input[name="ptype"]:checked'), sv = c ? c.value : "";
+  const locLabel = document.getElementById("f-loc-label");
+  locLabel.dataset.i18n = "loc." + (sv || "s0"); locLabel.textContent = tr(locLabel.dataset.i18n);
+  const stF = document.getElementById("fld-stage"), st = document.getElementById("f-stage"), n = STAGES[sv] || 0;
+  const prev = st.value;
+  st.innerHTML = ""; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = tr("b0"); st.appendChild(o0);
+  for (let i = 1; i <= n; i++) { const o = document.createElement("option"); const k = "st." + sv + "." + i; o.value = ST_ES[k]; o.textContent = tr(k); st.appendChild(o); }
+  st.value = [...st.options].some(o => o.value === prev) ? prev : "";
+  stF.hidden = !n; st.disabled = !n;
+  const invF = document.getElementById("fld-inv"), inv = document.getElementById("f-inv"), showInv = !sv || sv === "s1" || sv === "s2";
+  invF.hidden = !showInv; inv.disabled = !showInv; if (!showInv) inv.value = "";
+}
+document.querySelectorAll('input[name="ptype"]').forEach(r => r.addEventListener("change", updateEnquiry));
+updateEnquiry();
+
 /* contact form: sent to Netlify Forms without leaving the page */
 const form = document.getElementById("enquiry");
 if (form) form.addEventListener("submit", e => {
@@ -396,7 +486,7 @@ if (form) form.addEventListener("submit", e => {
   say("f.sending"); btn.disabled = true;
   fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
                body: new URLSearchParams(new FormData(form)).toString() })
-    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); })
+    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); updateEnquiry(); })
     .catch(() => say("f.error"))
     .finally(() => { btn.disabled = false; });
 });
@@ -405,13 +495,27 @@ if (form) form.addEventListener("submit", e => {
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const man = document.getElementById("manifesto"), wm = document.getElementById("wordmark");
 function fitManifesto() {
-  if (!man || !wm || innerWidth < 900) { if (man) man.style.fontSize = ""; return; }
+  if (!man || !wm || innerWidth < 900) { if (man) man.style.fontSize = ""; placeManifesto(); return; }
   man.style.fontSize = "";
+  if (placeManifesto()) { optical(); return; }
   let size = parseFloat(getComputedStyle(man).fontSize);
   while (man.getBoundingClientRect().bottom > wm.getBoundingClientRect().top - 32 && size > 14) {
     size -= 0.5; man.style.fontSize = size + "px";
   }
   optical();
+}
+/* the home text sits just above the big "muur", one page margin above the top of its letters */
+function placeManifesto() {
+  const wt = man && man.closest(".wall-text");
+  if (!wt) return false;
+  if (innerWidth < 900 || document.documentElement.classList.contains("hero-top")) { wt.style.top = ""; return false; }   /* hero-top: text at the top, as before */
+  const cs = getComputedStyle(wm), c = placeManifesto._c || (placeManifesto._c = document.createElement("canvas").getContext("2d"));
+  c.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+  const r = wm.getBoundingClientRect(), stick = wt.parentElement.getBoundingClientRect();
+  const glyphTop = r.bottom - c.measureText(wm.textContent.trim()).actualBoundingBoxAscent;
+  const gap = parseFloat(getComputedStyle(wt).paddingLeft) || 40;
+  wt.style.top = Math.round(glyphTop - stick.top - gap - man.offsetHeight) + "px";
+  return true;
 }
 if (man) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitManifesto);

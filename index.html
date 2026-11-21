@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="hero-top">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>muur architects</title>
-<meta name="description" content="Architecture studio in Valencia. New homes and renovations in the Valencia region, in English, Dutch and Spanish.">
+<meta name="description" content="Architecture practice in Valencia. New homes and renovations in the Valencia region, in English, Dutch and Spanish.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,11 +18,11 @@
 <header class="site-head">
   <div class="pad g12 head-row">
     <a class="logo" href="#top" aria-label="muur, home" data-optical>muur</a>
-    <nav class="main" id="main-nav" aria-label="Main"><a href="#work" data-i18n="nav.work" data-optical>Work</a><a href="#services" data-i18n="nav.services" data-optical>Services</a><a href="#studio" data-i18n="nav.studio" data-optical>Studio</a><a href="#contact" data-i18n="nav.contact" data-optical>Contact</a></nav>
+    <nav class="main" id="main-nav" aria-label="Main"><a href="#work" data-i18n="nav.work" data-optical>Work</a><a href="#services" data-i18n="nav.services" data-optical>Services</a><a href="#studio" data-i18n="nav.studio" data-optical>Practice</a><a href="#contact" data-i18n="nav.contact" data-optical>Contact</a></nav>
     <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="lang-es" data-lang="es" aria-pressed="false">ES</button>
       <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" id="lang-nl" data-lang="nl" aria-pressed="false">NL</button>
-      <button type="button" id="lang-es" data-lang="es" aria-pressed="false">ES</button>
     </div>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menu</button>
   </div>
@@ -34,14 +34,14 @@
       <div class="wall-text pad g12">
         <div class="manifesto" id="manifesto">
           <h1 class="sr-only" data-i18n="hero.title">Houses and renovations in the Valencia region.</h1>
-          <p class="trim-top" data-i18n="m1">We aim to make architecture — first — for people. Because, although it should always be so, it usually isn't.</p>
-          <p data-i18n="m2">And second — or also first — we want to build architecture that lasts and is rooted in its place.</p>
-          <p data-i18n="m3">We look back: we respect and learn from traditional architecture. At the same time, we look ahead. We know what technology makes possible, and we look to the future with enthusiasm.</p>
-          <p data-i18n="m4">So we draw on tradition and use technology to create architecture that takes root and holds up over time. Architecture that does not need replacing in a few years, and that, with small adjustments and improvements along the way, can last for decades and generations.</p>
+          <p class="trim-top" data-i18n="hero.p1"><strong>muur</strong> is an architecture practice in Valencia, with 14 years of experience on projects in Spain, the United Kingdom, the Netherlands and South America.</p>
+          <p data-i18n="hero.p2">We design single-family houses and apartment buildings for private clients and small and medium-sized developers.</p>
+          <p data-i18n="hero.p3">We also work with freelancers and businesses on renovations, changes of use and new builds, and help them improve the energy efficiency, functionality and comfort of their premises and offices.</p>
+          <p data-i18n="hero.p4">The client's budget is one of the foundations of our projects: it guides the design, the structure and the construction details, and also what the building will cost to run and maintain.</p>
         </div>
       </div>
       <div class="wordmark" id="wordmark" aria-hidden="true" data-optical>muur</div>
-      <div class="opening" id="opening" role="img" aria-label="Images of the studio's projects">
+      <div class="opening" id="opening" role="img" aria-label="Images of the practice's projects">
         <div class="box0" aria-hidden="true"></div>
         <img src="img/cat-ext-01.jpg" alt="" class="on" decoding="async">
         <img src="img/har-ext-01.jpg" alt="" decoding="async">
@@ -87,10 +87,12 @@
     </ul>
   </section>
 
+
   <section id="studio" class="pad sec">
     <div class="g12 studio">
-      <h2 class="trim-top" data-i18n="nav.studio" data-optical>Studio</h2>
-      <div class="studio-text"><p class="lead trim-top" data-i18n="studio.p1"><strong>muur</strong> is an architecture studio in Valencia. We have 14 years of experience and have worked on projects in Spain, the United Kingdom and the Netherlands.</p><p data-i18n="studio.p2">We work in Spanish, English and (a little) Dutch, and we put every decision in writing.</p></div>
+      <h2 class="trim-top" data-i18n="studio.title" data-optical>Practice and Mission</h2>
+      <div class="studio-text"><p class="lead trim-top" data-i18n="studio.p1"><strong>muur</strong> is an architecture practice in Valencia. We have 14 years of experience and have worked on projects in Spain, the United Kingdom, the Netherlands and South America.</p><p class="lead" data-i18n="studio.p2">We work in Spanish, English and (a little) Dutch.</p></div>
+      <div class="mission"><p class="trim-top" data-i18n="m1">We aim to make architecture — first — for people. Because, although it should always be so, it usually isn't.</p><p data-i18n="m2">And second — or also first — we want to build architecture that lasts and is rooted in its place.</p><p data-i18n="m3">We look back: we respect and learn from traditional architecture. At the same time, we look ahead. We know what technology makes possible, and we look to the future with enthusiasm.</p><p data-i18n="m4">So we draw on tradition and use technology to create architecture that takes root and holds up over time. Architecture that does not need replacing in a few years, and that, with small adjustments and improvements along the way, can last for decades and generations.</p></div>
     </div>
   </section>
 
@@ -112,7 +114,14 @@
       <div class="field full"><span class="small trim-top" data-i18n="f.type">What do you need?</span><div class="chips" role="group" aria-label="Project type"><label><input type="radio" name="ptype" id="pt-s1" value="s1"><span data-i18n="s1.title">New homes</span></label><label><input type="radio" name="ptype" id="pt-s2" value="s2"><span data-i18n="s2.title">Renovations</span></label><label><input type="radio" name="ptype" id="pt-s3" value="s3"><span data-i18n="s3.title">Feasibility studies</span></label><label><input type="radio" name="ptype" id="pt-s4" value="s4"><span data-i18n="s4.title">Technical services</span></label></div></div>
       <div class="field"><label class="small" for="f-name" data-i18n="f.name">Name</label><input id="f-name" name="name" autocomplete="name"></div>
       <div class="field"><label class="small" for="f-email" data-i18n="f.email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
-      <div class="field full"><label class="small" for="f-budget" data-i18n="f.budget">Budget</label><select id="f-budget" name="budget"><option value="" data-i18n="b0">Select</option><option value="b1" data-i18n="b1">Up to €100,000</option><option value="b2" data-i18n="b2">€100,000 – 250,000</option><option value="b3" data-i18n="b3">€250,000 – 500,000</option><option value="b4" data-i18n="b4">More than €500,000</option></select></div>
+      <div class="field full" id="fld-loc"><span class="small" id="f-loc-label" data-i18n="loc.s0">Where is the project?</span>
+        <div class="loc-pair">
+          <label class="loc-item"><input id="f-prov" name="province" autocomplete="address-level1" aria-describedby="f-loc-label"><span class="tiny" data-i18n="f.prov">Province</span></label>
+          <label class="loc-item"><input id="f-muni" name="municipality" autocomplete="address-level2" aria-describedby="f-loc-label"><span class="tiny" data-i18n="f.muni">Municipality</span></label>
+        </div>
+      </div>
+      <div class="field full" id="fld-stage" hidden><label class="small" for="f-stage" data-i18n="f.stage">What stage is your project at?</label><select id="f-stage" name="stage" disabled><option value="" data-i18n="b0">Select</option></select></div>
+      <div class="field full" id="fld-inv"><label class="small" for="f-inv" data-i18n="f.inv">Planned investment</label><select id="f-inv" name="investment"><option value="" data-i18n="b0">Select</option><option value="Hasta 50.000 €" data-i18n="i1">Up to €50,000</option><option value="50.000 – 100.000 €" data-i18n="i2">€50,000 – 100,000</option><option value="100.000 – 250.000 €" data-i18n="i3">€100,000 – 250,000</option><option value="250.000 – 500.000 €" data-i18n="i4">€250,000 – 500,000</option><option value="Más de 500.000 €" data-i18n="i5">More than €500,000</option></select></div>
       <div class="field full"><label class="small" for="f-msg" data-i18n="f.msg">Message</label><textarea id="f-msg" name="message" placeholder="What would you like to do, and when?" data-i18n-ph="f.msg.ph"></textarea></div>
       <p class="small form-privacy full" data-i18n="f.privacy">We use your details only to answer your enquiry. More in our <a href="privacidad.html">privacy policy</a> (in Spanish).</p>
       <div class="submit-row full">
