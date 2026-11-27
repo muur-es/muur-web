@@ -19,10 +19,13 @@
   <div class="pad g12 head-row">
     <a class="logo" href="#top" aria-label="muur, home" data-optical>muur</a>
     <nav class="main" id="main-nav" aria-label="Main"><a href="#work" data-i18n="nav.work" data-optical>Work</a><a href="#services" data-i18n="nav.services" data-optical>Services</a><a href="#studio" data-i18n="nav.studio" data-optical>Practice</a><a href="#contact" data-i18n="nav.contact" data-optical>Contact</a></nav>
-    <div class="langs" role="group" aria-label="Language">
-      <button type="button" id="lang-es" data-lang="es" aria-pressed="false">ES</button>
-      <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" id="lang-nl" data-lang="nl" aria-pressed="false">NL</button>
+    <div class="head-end">
+      <button type="button" class="book-head" data-cal-link="muur-architects/sesion" data-cal-namespace="sesion" data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true","theme":"light"}' data-i18n="book">Book a call</button>
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" id="lang-es" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-nl" data-lang="nl" aria-pressed="false">NL</button>
+      </div>
     </div>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav" data-i18n="nav.menu">Menu</button>
   </div>
@@ -102,9 +105,12 @@
       <div class="big-mail" id="v-mail" data-optical>architecture@muur.es</div>
       <p data-i18n="contact.text">Tell us what you want to do and where, and we will call you for a first conversation.</p>
       <div class="lines">
-        <div class="line"><span class="small" data-i18n="ch.phone">Phone</span><span class="val" id="v-tel">+34 722 62 01 60</span><button class="copy" type="button" data-copy="v-tel" data-i18n="copy">Copy</button></div>
-        <div class="line"><span class="small" data-i18n="ch.wa">WhatsApp</span><span class="val" id="v-wa">+34 722 62 01 60</span><button class="copy" type="button" data-copy="v-wa" data-i18n="copy">Copy</button></div>
-        <div class="line"><span class="small" data-i18n="ch.email">Email</span><span class="val">architecture@muur.es</span><button class="copy" type="button" data-copy="v-mail" data-i18n="copy">Copy</button></div>
+        <div class="line"><span class="icons"><svg class="ico" role="img" data-i18n-aria="ch.phone" aria-label="Phone" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><svg class="ico" role="img" data-i18n-aria="ch.wa" aria-label="WhatsApp" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg></span><span class="val" id="v-tel">+34 722 62 01 60</span><button class="copy" type="button" data-copy="v-tel" data-i18n-aria="copy.tel" aria-label="Copy phone number" title="Copy phone number"><svg class="i-copy" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+        <div class="line"><span class="icons"><svg class="ico" role="img" data-i18n-aria="ch.email" aria-label="Email" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="val">architecture@muur.es</span><button class="copy" type="button" data-copy="v-mail" data-i18n-aria="copy.mail" aria-label="Copy email address" title="Copy email address"><svg class="i-copy" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+      </div>
+      <div class="book-row">
+        <button class="btn btn-book" type="button" data-cal-link="muur-architects/sesion" data-cal-namespace="sesion" data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true","theme":"light"}'><span data-i18n="book">Book a call</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <span class="small book-note"><span data-i18n="book.n1">30-minute video call</span><br><span data-i18n="book.n2">Free, no obligation.</span></span>
       </div>
     </div>
     <form class="enquiry" id="enquiry" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>

@@ -1,4 +1,11 @@
 // muur site script
+/* Cal.com booking popup: buttons with data-cal-link open the calendar (code from Cal.com, element-click embed) */
+(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+Cal("init", "sesion", { origin: "https://app.cal.com" });
+Cal.config = Cal.config || {};
+Cal.config.forwardQueryParams = true;
+Cal.ns.sesion("ui", { theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#6b2e2a" } }, hideEventTypeDetails: true, layout: "month_view" });
+
 /* every page opens at the top, unless the link points to a section (#work, #contact) */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 let _moved = false;   // once the visitor scrolls, never jump back
@@ -41,6 +48,11 @@ const I18N = {
   "ch.phone": "Phone",
   "ch.wa": "WhatsApp",
   "copy": "Copy",
+  "copy.tel": "Copy phone number",
+  "copy.mail": "Copy email address",
+  "book": "Book a call",
+  "book.n1": "30-minute video call",
+  "book.n2": "Free, no obligation.",
   "copied": "Copied",
   "selected": "Selected",
   "f.type": "What do you need?",
@@ -162,6 +174,11 @@ const I18N = {
   "ch.phone": "Telefoon",
   "ch.wa": "WhatsApp",
   "copy": "Kopieer",
+  "copy.tel": "Kopieer telefoonnummer",
+  "copy.mail": "Kopieer e-mailadres",
+  "book": "Plan een call",
+  "book.n1": "Videogesprek van 30 minuten",
+  "book.n2": "Gratis en vrijblijvend.",
   "copied": "Gekopieerd",
   "selected": "Geselecteerd",
   "f.type": "Waar ben je naar op zoek?",
@@ -283,6 +300,11 @@ const I18N = {
   "ch.phone": "Teléfono",
   "ch.wa": "WhatsApp",
   "copy": "Copiar",
+  "copy.tel": "Copiar teléfono",
+  "copy.mail": "Copiar email",
+  "book": "Pedir cita",
+  "book.n1": "Videollamada de 30 minutos",
+  "book.n2": "Gratis y sin compromiso.",
   "copied": "Copiado",
   "selected": "Seleccionado",
   "f.type": "¿Qué necesitas?",
@@ -385,6 +407,7 @@ function applyLang(lang) {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = tr(el.dataset.i18n); if (v.includes("<strong>") || v.includes("<a ")) el.innerHTML = v; else el.textContent = v; });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = tr(el.dataset.i18nAria); el.setAttribute("aria-label", v); if (el.hasAttribute("title")) el.title = v; });
   document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
   try { localStorage.setItem("muur-lang", lang); } catch (e) {}
   if (typeof updateEnquiry === "function" && document.getElementById("f-stage")) updateEnquiry();
@@ -446,13 +469,15 @@ document.querySelectorAll("[data-service]").forEach(a => a.addEventListener("cli
 /* copy buttons */
 document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
   const el = document.getElementById(b.dataset.copy), txt = el.textContent.trim();
-  const reset = () => setTimeout(() => { b.textContent = tr("copy"); }, 1600);
+  const label = tr(b.dataset.i18nAria);
+  const show = k => { b.classList.add("done"); b.setAttribute("aria-label", tr(k)); b.title = tr(k);
+    setTimeout(() => { b.classList.remove("done"); b.setAttribute("aria-label", label); b.title = label; }, 1600); };
   const fallback = () => {
     const r = document.createRange(); r.selectNodeContents(el);
     const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    b.textContent = tr("selected"); reset();
+    show("selected");
   };
-  try { navigator.clipboard.writeText(txt).then(() => { b.textContent = tr("copied"); reset(); }, fallback); } catch (e) { fallback(); }
+  try { navigator.clipboard.writeText(txt).then(() => show("copied"), fallback); } catch (e) { fallback(); }
 }));
 
 /* contact form: location, stage and investment adapt to the chosen service */
