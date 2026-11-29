@@ -106,15 +106,29 @@ nav.main a:hover { color: var(--fg); }
 }
 .opening img.on { opacity: 1; }
 /* phones and tablets: no scroll effect; text first, then the image block with "muur" on its bottom edge */
+.m-second { display: none; }
 @media (max-width: 899px) {
   .wall { height: auto; }
+  /* phones and tablets: two images first (the opening with "muur", then one more), then the text */
   .wall-stick { position: relative; top: 0; height: auto; overflow: visible; display: grid; }
-  .wall-text { position: static; padding-block: 40px 40px; }
+  .opening { order: 1; position: relative; inset: auto; height: 72svh; margin: var(--top) var(--pr) 0 var(--pl); overflow: hidden; }
+  .m-second { order: 2; display: grid; margin-top: 32px; container-type: inline-size; }
+  .m-second.pad, .m-second { padding-inline: var(--pl) var(--pr); }
+  .wall-text { order: 3; position: static; padding-block: 40px 40px; }
   .manifesto { grid-column: 1 / 13; font-size: 17px; }
-  .opening { position: relative; inset: auto; height: 72svh; margin-inline: var(--pl) var(--pr); overflow: hidden; }
   .opening img { top: 0; left: 0; width: 100%; height: 100%; object-position: 50% 100%; }
-  .wordmark { bottom: 0; }
+  .opening .wordmark { left: 0; bottom: 0; }
+  /* order of the home page: opening and text, contact, work, services, practice, footer */
+  main.home { display: flex; flex-direction: column; }
+  main.home > #wall { order: 1; }
+  main.home > #contact { order: 2; }
+  main.home > #work { order: 3; }
+  main.home > #services { order: 4; }
+  main.home > #studio { order: 5; }
+  main.home > .foot-band { order: 6; }
 }
+/* phones: the two first images (M_FIRST, M_SECOND in build.py) are not repeated in the mosaic */
+@media (max-width: 759px) { #work .tile:has(img[src="img/vpo-03.jpg"]), #work .tile:has(img[src="img/cat-bedroom.jpg"]) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wall { height: auto; } .wall-stick { position: relative; top: 0; } }
 
 /* ---------- image rows: every tile in a row shares top and bottom edges; height is a share of the row width */
@@ -275,6 +289,10 @@ button:disabled { opacity: .6; cursor: default; }
 .legal-body .updated { font-size: 14px; }
 .legal-body mark { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--fg); padding: 0 2px; }
 .legal + .contact { padding-top: 0; }
+/* home: the footer is its own band after the contact band, so on phones it can stay at the bottom */
+#contact { padding-bottom: 0; }
+.foot-band { padding-top: 0; display: flow-root; }
+@media (max-width: 899px) { #contact { padding-bottom: 40px; } .foot-band { padding-top: 40px; } .foot-band .foot { margin-top: 0; padding-top: 0; border-top: 0; } }
 .form-privacy a { color: var(--brand-ink); }
 @media (max-width: 899px) { .legal-body { grid-column: 1 / 13; } }
 
