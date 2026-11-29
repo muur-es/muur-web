@@ -57,6 +57,7 @@ nav.main a:hover { color: var(--fg); }
 .head-end { grid-column: 11 / 13; justify-self: end; display: flex; align-items: baseline; gap: 16px; margin-right: -7px; }
 .book-head { background: none; border: 0; padding: 14px 0; margin: -14px 0; cursor: pointer; font-size: 15px; font-weight: 700; line-height: 1; color: var(--brand); white-space: nowrap; }
 .book-head:hover { color: var(--fg); }
+.nav-book { display: none; }
 .langs { display: flex; gap: 2px; }
 .langs button { background: none; border: 0; color: var(--muted); font-size: 13px; letter-spacing: .04em; padding: 5px 7px; cursor: pointer; border-radius: 2px; }
 .langs button[aria-pressed="true"] { color: var(--fg); background: var(--surface); }
@@ -74,8 +75,10 @@ nav.main a:hover { color: var(--fg); }
     padding: 8px max(var(--pr), 16px) 24px var(--pl);
   }
   .menu-open nav.main a { justify-self: stretch; font-size: 22px; color: var(--fg); padding-block: 12px; border-bottom: 1px solid var(--line); }
+  /* below 1280px "Book a call" moves from the header into the menu, as its last item */
+  .book-head { display: none; }
+  .menu-open .nav-book { display: block; justify-self: stretch; text-align: left; font: inherit; font-size: 22px; font-weight: 700; line-height: inherit; color: var(--brand); background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; margin: 0; cursor: pointer; }
 }
-@media (max-width: 399px) { .book-head { display: none; } }   /* very small phones: the button stays in the contact band */
 
 /* ---------- home: the opening. Title on columns 1–6, opening from column 7 to the right margin,
    "muur" in front with its baseline on the opening's bottom edge */
@@ -214,6 +217,12 @@ button:disabled { opacity: .6; cursor: default; }
 .cta-row .btn { grid-column: 10 / 13; justify-self: end; }
 @media (max-width: 899px) { .contact-left, form.enquiry, .cta-row h2, .cta-row .btn { grid-column: 1 / 13; } .cta-row .btn { justify-self: start; } }
 @media (max-width: 559px) { form.enquiry { grid-template-columns: 1fr; } }
+@media (max-width: 599px) {
+  .line { grid-template-columns: 54px minmax(0, 1fr) 40px; }
+  .line .icons { grid-column: 1; }
+  .line .val { grid-column: 2; }
+  .line .copy { grid-column: 3; }
+}
 
 .foot { margin-top: 96px; padding-top: 20px; row-gap: 16px; align-items: baseline; border-top: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent); }
 .foot > * { grid-column: span 3; }
@@ -221,7 +230,7 @@ button:disabled { opacity: .6; cursor: default; }
 .foot nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); }
 .foot nav a { justify-self: start; text-decoration: none; color: var(--brand-dim); font-size: 14px; }
 .foot nav a:hover { color: var(--brand-ink); }
-@media (max-width: 899px) { .foot > * { grid-column: span 6; } .foot > nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; } }
+@media (max-width: 899px) { .foot > * { grid-column: 1 / -1; } .foot > nav { display: flex; flex-wrap: wrap; gap: 8px 24px; } }
 
 /* ---------- project pages */
 .p-top { padding-block: 48px 96px; display: grid; gap: 40px; }

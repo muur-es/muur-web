@@ -456,7 +456,7 @@ if (menuBtn && mainNav) {
     menuBtn.dataset.i18n = open ? "nav.close" : "nav.menu"; menuBtn.textContent = tr(menuBtn.dataset.i18n);
   };
   menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
-  mainNav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  mainNav.querySelectorAll("a, button").forEach(a => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 }
 
