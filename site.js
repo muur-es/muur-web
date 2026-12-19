@@ -526,29 +526,33 @@ if (wall) {
   const marks = wall.querySelectorAll(".wordmark"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const LOGO_RATIO = 142.56 / 29.7;
   const COLS = 6;          // width of the logo on arrival, in grid columns
-  const CLIP_W = 3.25;     // share of the scroll for the clip, in images
+  const CLIP_W = 3.25;     // share of the scroll for each clip, in images
   const END = 0.93;        // share of the scroll after which the final image stays
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const large = () => innerWidth >= 900;
 
-  /* ---- sequence of images; the clip plays once and then gives way to the next image.
-     It is only fetched once the visitor starts scrolling on a large screen. */
-  const final = opening.querySelector("img.final"), clip = opening.querySelector("video.clip");
+  /* ---- sequence of images and clips. Each clip starts when its turn comes, plays once and then gives way to the
+     next image. Clips are only fetched on large screens, once the
+     visitor starts scrolling (or after the page has loaded, for a clip that opens the sequence). */
+  const final = opening.querySelector("img.final"), clips = [...opening.querySelectorAll("video.clip")];
   const seq = [...opening.querySelectorAll("img, video.clip")].filter(i => i !== final);
-  const weights = seq.map(i => i === clip ? CLIP_W : 1), total = weights.reduce((a, b) => a + b, 0);
-  let shown = opening.querySelector(".on"), clipOn = false, clipDone = false;
+  const weights = seq.map(i => clips.includes(i) ? CLIP_W : 1), total = weights.reduce((a, b) => a + b, 0);
+  let shown = opening.querySelector(".on"), playing = null, done = false;
   const show = el => { if (el === shown) return; shown.classList.remove("on"); el.classList.add("on"); shown = el; };
-  const loadClip = () => { if (!clip.src) { clip.muted = true; clip.poster = clip.dataset.poster; clip.src = clip.dataset.src; clip.preload = "auto"; clip.load(); } };
-  const endClip = () => { if (clipOn) { clipDone = true; render(); } };
-  clip.addEventListener("ended", endClip); clip.addEventListener("error", endClip);
-  const playClip = () => { if (!clipOn) { clipOn = true; loadClip(); clip.play().catch(e => { if (e.name !== "AbortError") endClip(); }); } };
-  const resetClip = () => { if (clipOn) { clipOn = clipDone = false; clip.pause(); clip.currentTime = 0; } };
+  const poster = c => { if (!c.poster) c.poster = c.dataset.poster; };
+  const load = c => { poster(c); if (!c.src) { c.muted = true; c.src = c.dataset.src; c.preload = "auto"; c.load(); } };
+  const stop = () => { if (playing) { playing.pause(); playing.currentTime = 0; playing = null; done = false; } };
+  const end = c => { if (c === playing) { done = true; render(); } };
+  clips.forEach(c => { c.addEventListener("ended", () => end(c)); c.addEventListener("error", () => end(c)); });
+  const play = c => { if (c !== playing) { stop(); playing = c; load(c); c.play().catch(e => { if (e.name !== "AbortError") end(c); }); } };
   const at = q => {        /* element for a share q (0-1) of the sequence */
     let k = 0, s = q * total;
     while (k < seq.length - 1 && s >= weights[k]) s -= weights[k++];
-    if (q >= 1 || seq[k] !== clip) { resetClip(); return q >= 1 ? final : seq[k]; }
-    playClip();
-    return clipDone ? seq[k + 1] || final : clip;
+    const el = q >= 1 ? final : seq[k];
+    if (!clips.includes(el)) { stop(); return el; }
+    if (reduce.matches) { poster(el); return el; }
+    play(el);
+    return done ? seq[k + 1] || final : el;
   };
 
   /* ---- text: each word arrives and leaves at its own moment, in random order */
@@ -581,15 +585,15 @@ if (wall) {
   const render = () => {
     const set = (k, v) => stick.style.setProperty(k, v);
     if (!m) {              /* phones and tablets */
-      stick.classList.remove("top"); resetClip();
-      show(seq.find(i => i.getAttribute("src") === opening.dataset.mobileFirst) || seq[0]);
+      stick.classList.remove("top"); stop();
+      show(seq.find(i => i.getAttribute("src") === opening.dataset.mobileFirst) || seq.find(i => i.tagName === "IMG"));
       return;
     }
     const { W, H, small, full, room } = m, still = reduce.matches;
     const span = wall.offsetHeight - H, p = span > 0 ? clamp(-wall.getBoundingClientRect().top / span) : 0, e = clamp(p / END);
     const steps = still ? 1.5 : scrollY / 100, arrival = !still && scrollY <= 4;      /* steps: scroll in wheel steps of 100 px */
-    if (!arrival && !still) loadClip();
-    show(at(e));
+    if (arrival) { stop(); show(seq[0]); if (clips.includes(seq[0])) poster(seq[0]); }
+    else { show(at(e)); if (!still) clips.forEach(load); }
     stick.classList.toggle("top", arrival);
     const keep = 1 - clamp((steps - 2.8) / 0.7), gone = clamp((320 - 64) / (span * END || 1), 0.02, 0.4);
     const from = clamp((room - gone * H) / (1 - gone), H * 0.3, H * 0.54), o = clamp((e - 0.6) / 0.4) ** 1.5;
@@ -631,6 +635,7 @@ if (wall) {
   document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => { split(); update(); }));
   addEventListener("scroll", render, { passive: true });
   addEventListener("resize", update);
+  addEventListener("load", () => { if (large() && !reduce.matches && clips.includes(seq[0])) load(seq[0]); });
   reduce.addEventListener("change", update);
   opening.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", render, { once: true }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
