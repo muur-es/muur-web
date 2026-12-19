@@ -516,88 +516,123 @@ if (form) form.addEventListener("submit", e => {
     .finally(() => { btn.disabled = false; });
 });
 
-/* home: the manifesto shrinks if it would run into "muur" on short screens */
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const man = document.getElementById("manifesto"), wm = document.getElementById("wordmark");
-function fitManifesto() {
-  if (!man || !wm || innerWidth < 900) { if (man) man.style.fontSize = ""; placeManifesto(); return; }
-  man.style.fontSize = "";
-  if (placeManifesto()) { optical(); return; }
-  let size = parseFloat(getComputedStyle(man).fontSize);
-  while (man.getBoundingClientRect().bottom > wm.getBoundingClientRect().top - 32 && size > 14) {
-    size -= 0.5; man.style.fontSize = size + "px";
-  }
-  optical();
-}
-/* the home text sits just above the big "muur", one page margin above the top of its letters */
-function placeManifesto() {
-  const wt = man && man.closest(".wall-text");
-  if (!wt) return false;
-  if (innerWidth < 900 || document.documentElement.classList.contains("hero-top")) { wt.style.top = ""; return false; }   /* hero-top: text at the top, as before */
-  const cs = getComputedStyle(wm), c = placeManifesto._c || (placeManifesto._c = document.createElement("canvas").getContext("2d"));
-  c.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-  const r = wm.getBoundingClientRect(), stick = wt.parentElement.getBoundingClientRect();
-  const glyphTop = r.bottom - c.measureText(wm.textContent.trim()).actualBoundingBoxAscent;
-  const gap = parseFloat(getComputedStyle(wt).paddingLeft) || 40;
-  wt.style.top = Math.round(glyphTop - stick.top - gap - man.offsetHeight) + "px";
-  return true;
-}
-if (man) {
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitManifesto);
-  addEventListener("resize", () => { clearTimeout(fitManifesto._t); fitManifesto._t = setTimeout(fitManifesto, 150); });
-  fitManifesto();
-}
-
-/* home: at the top the opening shows one still image, a different one on each visit (never a bathroom),
-   at its own proportions. While scrolling the frame grows evenly, in size and proportion, from that first
-   image to the full screen, where the final image stays; images after the first fill the frame. */
+/* home, large screens. It opens with the logo alone, in black. With the first scroll the logo turns white, the
+   first image appears centred behind it and the text arrives word by word at the foot; it dissolves about three
+   wheel steps later. Logo and images grow with the scroll until both fill the screen. The logo beats like a calm
+   heart, faster while scrolling. Phones and tablets: one still image with the logo over it, also beating. */
 const wall = document.getElementById("wall");
 if (wall) {
-  const stick = wall.querySelector(".wall-stick"), opening = wall.querySelector(".opening"), box0 = wall.querySelector(".box0");
-  const all = [...opening.querySelectorAll("img")];
-  const final = all.find(i => i.classList.contains("final"));
-  const rest = all.filter(i => i !== final);
-  const m2 = document.querySelector(".m-second img"), m2src = m2 && innerWidth < 900 ? m2.getAttribute("src") : null;   // on phones the second image is not also the opening one
-  const pool = rest.filter(i => !/\/rup-/.test(i.getAttribute("src")) && !/nst-01|cal-01/.test(i.getAttribute("src")) && i.getAttribute("src") !== m2src);
-  let last = null;
-  try { last = localStorage.getItem("muur-start"); } catch (e) {}
-  const choices = pool.filter(i => i.getAttribute("src") !== last);
-  const mobileFirst = innerWidth < 900 ? rest.find(i => i.getAttribute("src") === opening.dataset.mobileFirst) : null;
-  const start = mobileFirst || choices[Math.floor(Math.random() * choices.length)] || pool[0];
-  if (!mobileFirst) { try { localStorage.setItem("muur-start", start.getAttribute("src")); } catch (e) {} }
-  // the opening image is not shown a second time while scrolling
-  const seq = rest.filter(i => i !== start);
-  let shown = all.find(i => i.classList.contains("on"));
+  const stick = wall.querySelector(".wall-stick"), opening = document.getElementById("opening"), man = document.getElementById("manifesto");
+  const marks = wall.querySelectorAll(".wordmark"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const LOGO_RATIO = 142.56 / 29.7;
+  const COLS = 6;          // width of the logo on arrival, in grid columns
+  const CLIP_W = 3.25;     // share of the scroll for the clip, in images
+  const END = 0.93;        // share of the scroll after which the final image stays
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const large = () => innerWidth >= 900;
+
+  /* ---- sequence of images; the clip plays once and then gives way to the next image.
+     It is only fetched once the visitor starts scrolling on a large screen. */
+  const final = opening.querySelector("img.final"), clip = opening.querySelector("video.clip");
+  const seq = [...opening.querySelectorAll("img, video.clip")].filter(i => i !== final);
+  const weights = seq.map(i => i === clip ? CLIP_W : 1), total = weights.reduce((a, b) => a + b, 0);
+  let shown = opening.querySelector(".on"), clipOn = false, clipDone = false;
   const show = el => { if (el === shown) return; shown.classList.remove("on"); el.classList.add("on"); shown = el; };
-  show(start);
-  const ratio = img => (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 0.75;
-  // the largest rectangle of a given ratio inside a box, sitting on its bottom-right corner
-  const fit = (r, bw, bh, right, bottom) => {
-    let w = bh * r, h = bh;
-    if (w > bw) { w = bw; h = bw / r; }
-    return { w, h, right, bottom };
+  const loadClip = () => { if (!clip.src) { clip.muted = true; clip.poster = clip.dataset.poster; clip.src = clip.dataset.src; clip.preload = "auto"; clip.load(); } };
+  const endClip = () => { if (clipOn) { clipDone = true; render(); } };
+  clip.addEventListener("ended", endClip); clip.addEventListener("error", endClip);
+  const playClip = () => { if (!clipOn) { clipOn = true; loadClip(); clip.play().catch(e => { if (e.name !== "AbortError") endClip(); }); } };
+  const resetClip = () => { if (clipOn) { clipOn = clipDone = false; clip.pause(); clip.currentTime = 0; } };
+  const at = q => {        /* element for a share q (0-1) of the sequence */
+    let k = 0, s = q * total;
+    while (k < seq.length - 1 && s >= weights[k]) s -= weights[k++];
+    if (q >= 1 || seq[k] !== clip) { resetClip(); return q >= 1 ? final : seq[k]; }
+    playClip();
+    return clipDone ? seq[k + 1] || final : clip;
   };
-  const END = 0.92;      // share of the scroll after which the final image stays
-  const onScroll = () => {
-    const r = wall.getBoundingClientRect(), span = wall.offsetHeight - stick.offsetHeight;
-    const p = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
-    if (p <= 0.005) show(start);
-    else if (p >= END) show(final);
-    else show(seq[Math.min(seq.length - 1, Math.floor(p / END * seq.length))]);
-    if (innerWidth < 900) { opening.style.cssText = ""; return; }
-    const S = opening.getBoundingClientRect(), B = box0.getBoundingClientRect();
-    const a = fit(ratio(start), B.width, B.height, B.right - S.left, B.bottom - S.top);
-    const z = { w: S.width, h: S.height, right: S.width, bottom: S.height };   // the final image covers the screen
-    const e = Math.min(1, p / END);
-    const w = a.w + (z.w - a.w) * e, h = a.h + (z.h - a.h) * e;
-    const right = a.right + (z.right - a.right) * e, bottom = a.bottom + (z.bottom - a.bottom) * e;
-    opening.style.setProperty("--x", (right - w).toFixed(1) + "px");
-    opening.style.setProperty("--y", (bottom - h).toFixed(1) + "px");
-    opening.style.setProperty("--w", w.toFixed(1) + "px");
-    opening.style.setProperty("--h", h.toFixed(1) + "px");
+
+  /* ---- text: each word arrives and leaves at its own moment, in random order */
+  let words = [], order = [];
+  const split = () => {
+    words = [];
+    man.querySelectorAll("p").forEach(p => {
+      const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+      while (tw.nextNode()) if (!tw.currentNode.parentNode.classList.contains("w")) nodes.push(tw.currentNode);
+      nodes.forEach(n => n.replaceWith(...n.textContent.split(/(\s+)/).filter(Boolean).map(s => {
+        if (!s.trim()) return s;
+        const w = document.createElement("span"); w.className = "w"; w.textContent = s; return w;
+      })));
+      words.push(...p.querySelectorAll(".w"));
+    });
+    order = words.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    order = order.map(i => i / order.length);
   };
-  all.forEach(i => { if (!i.complete) i.addEventListener("load", onScroll, { once: true }); });
-  addEventListener("resize", onScroll);
-  if (!reduce) addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+
+  /* ---- measures at rest, then everything that depends on the scroll */
+  let m = null;
+  const measure = () => {
+    if (!large()) { m = null; return; }
+    const W = stick.clientWidth, H = stick.clientHeight, cs = getComputedStyle(stick), pl = parseFloat(cs.getPropertyValue("--pl")) || 40, g = parseFloat(cs.getPropertyValue("--g")) || 24;
+    const small = Math.min((W - pl * 2 - 11 * g) / 12 * COLS + (COLS - 1) * g, innerHeight * 0.218 * LOGO_RATIO);
+    m = { W, H, small, full: W - pl * 2, room: 2 * (man.offsetTop - 20 - H / 2) };   /* room: height free around the centre, above the text */
+  };
+  const ratio = el => (el.naturalWidth || el.videoWidth || 16) / (el.naturalHeight || el.videoHeight || 9);
+  const render = () => {
+    const set = (k, v) => stick.style.setProperty(k, v);
+    if (!m) {              /* phones and tablets */
+      stick.classList.remove("top"); resetClip();
+      show(seq.find(i => i.getAttribute("src") === opening.dataset.mobileFirst) || seq[0]);
+      return;
+    }
+    const { W, H, small, full, room } = m, still = reduce.matches;
+    const span = wall.offsetHeight - H, p = span > 0 ? clamp(-wall.getBoundingClientRect().top / span) : 0, e = clamp(p / END);
+    const steps = still ? 1.5 : scrollY / 100, arrival = !still && scrollY <= 4;      /* steps: scroll in wheel steps of 100 px */
+    if (!arrival && !still) loadClip();
+    show(at(e));
+    stick.classList.toggle("top", arrival);
+    const keep = 1 - clamp((steps - 2.8) / 0.7), gone = clamp((320 - 64) / (span * END || 1), 0.02, 0.4);
+    const from = clamp((room - gone * H) / (1 - gone), H * 0.3, H * 0.54), o = clamp((e - 0.6) / 0.4) ** 1.5;
+    /* centred image at its own proportions, growing without a pause; towards the end it opens to the full screen */
+    let h = lerp(from, H, e);
+    h = lerp(h, Math.min(h, room), keep);
+    let w = h * ratio(shown);
+    if (w > W * 0.94) { w = W * 0.94; if (o === 0) h = w / ratio(shown); }
+    w = lerp(w, W, o);
+    if (arrival) w = h = 0;
+    set("--w", w.toFixed(1) + "px"); set("--h", h.toFixed(1) + "px"); set("--x", ((W - w) / 2).toFixed(1) + "px"); set("--y", ((H - h) / 2).toFixed(1) + "px");
+    set("--lw", lerp(small, full, e).toFixed(1) + "px");
+    words.forEach((n, i) => {
+      const come = clamp((steps - 0.1 - order[(i * 7) % order.length] * 0.7) / 0.25), leave = clamp((steps - 1.9 - order[i]) / 0.3);
+      n.style.opacity = come * (1 - leave);
+    });
+  };
+  const update = () => { if (!large()) words.forEach(n => n.style.opacity = ""); measure(); render(); };
+
+  /* ---- heartbeat: two strokes and a pause. CALM beats per minute at rest; the speed of the scroll takes it up to FAST */
+  const CALM = 44, FAST = 110, SWELL = 0.014;
+  const stroke = (t, at) => { const d = t - at; return Math.exp(-((d / (d < 0 ? 0.05 : 0.1)) ** 2)); };
+  let bpm = CALM, phase = 0.7, lastT = 0, lastY = scrollY, speed = 0;
+  const beat = now => {
+    requestAnimationFrame(beat);
+    const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    if (!dt) return;
+    const v = Math.abs(scrollY - lastY) / dt; lastY = scrollY;
+    speed += (v - speed) * (1 - Math.exp(-dt / 0.12));
+    const goal = lerp(CALM, FAST, clamp(speed / 1800));
+    bpm += (goal - bpm) * (1 - Math.exp(-dt / (goal > bpm ? 0.25 : 0.45)));
+    phase = (phase + dt * bpm / 60) % 1;
+    if (wall.getBoundingClientRect().bottom < 0) return;
+    const s = reduce.matches ? 1 : 1 + SWELL * (stroke(phase, 0.13) + 0.5 * stroke(phase, 0.4));
+    marks.forEach(k => k.style.transform = `translate(-50%, -50%) scale(${s.toFixed(5)})`);
+  };
+
+  split(); update();
+  document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => { split(); update(); }));
+  addEventListener("scroll", render, { passive: true });
+  addEventListener("resize", update);
+  reduce.addEventListener("change", update);
+  opening.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", render, { once: true }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+  requestAnimationFrame(beat);
 }

@@ -28,7 +28,7 @@ a { color: inherit; }
 p, h1, h2, h3, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button { font: inherit; }
-h1, h2, h3, .logo, .wordmark, .big-mail, .nx-name { font-family: var(--font-d); text-wrap: balance; }
+h1, h2, h3, .big-mail, .nx-name { font-family: var(--font-d); text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
 
 .pad { padding-left: var(--pl); padding-right: var(--pr); }
@@ -50,7 +50,9 @@ h1, h2, h3, .logo, .wordmark, .big-mail, .nx-name { font-family: var(--font-d); 
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 .site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--hh); background: var(--bg); border-bottom: 1px solid var(--line); }
 .head-row { height: 100%; align-items: baseline; padding-top: 22px; }
-.logo { grid-column: 1 / 4; justify-self: start; font-weight: 800; font-size: 24px; letter-spacing: -0.025em; line-height: 1; text-decoration: none; color: var(--fg); }
+.mark { display: inline-block; height: 100%; width: auto; aspect-ratio: 142.56 / 29.7; overflow: visible; vertical-align: baseline; }
+.logo { grid-column: 1 / 4; justify-self: start; line-height: 1; text-decoration: none; color: var(--fg); }
+.logo .mark { height: 14px; }
 nav.main { grid-column: 7 / 11; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); }
 nav.main a { justify-self: start; text-decoration: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
 nav.main a:hover { color: var(--fg); }
@@ -80,44 +82,41 @@ nav.main a:hover { color: var(--fg); }
   .menu-open .nav-book { display: block; justify-self: stretch; text-align: left; font: inherit; font-size: 22px; font-weight: 700; line-height: inherit; color: var(--brand); background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; margin: 0; cursor: pointer; }
 }
 
-/* ---------- home: the opening. Title on columns 1–6, opening from column 7 to the right margin,
-   "muur" in front with its baseline on the opening's bottom edge */
-.wall { position: relative; height: 340vh; }   /* twice the scroll per image of the first version */
+/* ---------- home: the opening. The logo alone, centred; with the scroll, images grow behind it and the text
+   comes and goes at the foot, in three columns. site.js sets --lw (logo width) and the frame --x, --y, --w, --h */
+.wall { position: relative; height: 380vh; }
 .wall-stick { position: sticky; top: calc(var(--hh) + env(safe-area-inset-top, 0px)); height: calc(100vh - var(--hh)); height: calc(100svh - var(--hh) - env(safe-area-inset-top, 0px)); overflow: hidden; }
-.wall-text { position: absolute; z-index: 1; left: 0; right: 0; top: var(--top); }
-.manifesto { grid-column: 1 / 6; display: grid; gap: 0.9em; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; min-width: 0; }
-.manifesto p { max-width: 36em; text-wrap: pretty; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.wordmark { position: absolute; z-index: 4; left: var(--pl); bottom: var(--pr); font-weight: 800; font-size: clamp(120px, min(26vw, 40vh), 440px);
-  letter-spacing: -0.03em; line-height: 1; white-space: nowrap; color: var(--fg); pointer-events: none; text-box: trim-both cap alphabetic; }
-.opening {
-  --t: var(--top); --r: var(--pr); --b: var(--pr);
-  --l: calc(var(--pl) + (100% - var(--pl) - var(--pr) - 11 * var(--g)) / 2 + 6 * var(--g));
-  position: absolute; z-index: 2; inset: 0;
-}
-/* the frame is placed by site.js (--x, --y, --w, --h): the first and the final image keep their own
-   proportions, images in between fill the frame. Before the script runs, the frame is the opening. */
-.opening .box0 { position: absolute; top: var(--t); left: var(--l); right: var(--r); bottom: var(--b); pointer-events: none; }
-.opening img {
-  position: absolute; opacity: 0;
-  left: var(--x, var(--l)); top: var(--y, var(--t));
-  width: var(--w, calc(100% - var(--l) - var(--r))); height: var(--h, calc(100% - var(--t) - var(--b)));
-  object-fit: cover; object-position: 50% 50%;
-}
-.opening img.on { opacity: 1; }
-/* phones and tablets: no scroll effect; text first, then the image block with "muur" on its bottom edge */
+.wordmark { position: absolute; z-index: 0; left: 50%; top: 50%; width: var(--lw, 46vw); transform: translate(-50%, -50%); color: #fff; pointer-events: none; transition: color .5s ease; }
+.wordmark .mark { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) { .wall-stick.top .wordmark { color: var(--fg); } .wall-stick.top .manifesto { opacity: 0; } }   /* on arrival: black logo, no text */
+.wall-text { position: absolute; z-index: 1; inset: 0; }
+.manifesto { position: absolute; left: var(--pl); right: var(--pr); bottom: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); align-items: start;
+  font-size: clamp(16px, 1.22vw, 20px); line-height: 1.45; }
+.manifesto p { text-wrap: pretty; }
+.m-first p { display: inline; margin: 0 !important; }
+.opening { position: absolute; z-index: 2; inset: 0; }
+.opening img, .opening .clip { position: absolute; opacity: 0; left: var(--x, 50%); top: var(--y, 50%); width: var(--w, 0); height: var(--h, 0); object-fit: cover; }
+.opening img.on, .opening .clip.on { opacity: 1; }
+/* second copy of the logo, only over the image, blended in soft light */
+.wm-photo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light; clip-path: inset(var(--y, 50%) var(--x, 50%)); }
+/* phones and tablets: no scroll effect; one image with the logo over it */
 .m-second { display: none; }
 @media (max-width: 899px) {
   .wall { height: auto; }
-  /* phones and tablets: two images first (the opening with "muur", then one more), then the text */
+  /* phones and tablets: two images first (the opening with the logo, then one more), then the text */
   .wall-stick { position: relative; top: 0; height: auto; overflow: visible; display: grid; }
   .opening { order: 1; position: relative; inset: auto; height: 72svh; margin: var(--top) var(--pr) 0 var(--pl); overflow: hidden; }
   .m-second { order: 2; display: grid; margin-top: 32px; container-type: inline-size; }
   .m-second.pad, .m-second { padding-inline: var(--pl) var(--pr); }
   .wall-text { order: 3; position: static; padding-block: 40px 40px; }
-  .manifesto { grid-column: 1 / 13; font-size: 17px; }
+  .manifesto { position: static; grid-column: 1 / 13; grid-template-columns: minmax(0, 1fr); row-gap: 0.9em; font-size: 17px; }
+  .manifesto p { max-width: 36em; }
+  .m-first { display: grid; gap: 0.9em; }
+  .opening .clip, .wm-back { display: none; }
   .opening img { top: 0; left: 0; width: 100%; height: 100%; object-position: 50% 100%; }
-  .opening .wordmark { left: 0; bottom: 0; }
+  .opening .wordmark { width: calc(100% - 32px); }
+  .wm-photo { clip-path: none; }
   /* order of the home page: opening and text, contact, work, services, practice, footer */
   main.home { display: flex; flex-direction: column; }
   main.home > #wall { order: 1; }
@@ -240,7 +239,8 @@ button:disabled { opacity: .6; cursor: default; }
 
 .foot { margin-top: 96px; padding-top: 20px; row-gap: 16px; align-items: baseline; border-top: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent); }
 .foot > * { grid-column: span 3; }
-.foot .logo { font-size: 22px; color: var(--brand-ink); }
+.foot .logo .mark { height: 13px; }
+.foot .logo { color: var(--brand-ink); }
 .foot nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); }
 .foot nav a { justify-self: start; text-decoration: none; color: var(--brand-dim); font-size: 14px; }
 .foot nav a:hover { color: var(--brand-ink); }
