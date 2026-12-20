@@ -552,7 +552,7 @@ if (wall) {
     if (!clips.includes(el)) { stop(); return el; }
     if (reduce.matches) { poster(el); return el; }
     play(el);
-    return done && el !== final ? seq[k + 1] || final : el;      /* the last one stays on its final frame */
+    return done && el !== final ? seq[k + 1] || el : el;         /* the closing clip, and the one before it, stay on their last frame */
   };
 
   /* ---- text: each word arrives and leaves at its own moment, in random order */
