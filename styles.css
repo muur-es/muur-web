@@ -84,7 +84,7 @@ nav.main a:hover { color: var(--fg); }
 
 /* ---------- home: the opening. The logo alone, centred; with the scroll, images grow behind it and the text
    comes and goes at the foot, in three columns. site.js sets --lw (logo width) and the frame --x, --y, --w, --h */
-.wall { position: relative; height: 408vh; }
+.wall { position: relative; height: 422vh; }
 .wall-stick { position: sticky; top: calc(var(--hh) + env(safe-area-inset-top, 0px)); height: calc(100vh - var(--hh)); height: calc(100svh - var(--hh) - env(safe-area-inset-top, 0px)); overflow: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .wordmark { position: absolute; z-index: 0; left: 50%; top: 50%; width: var(--lw, 46vw); transform: translate(-50%, -50%); color: #fff; pointer-events: none; transition: color .5s ease; }
