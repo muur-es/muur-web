@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificador de reformas · muur</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1d1f);--ink:light-dark(#111,#f2f2ef);--mut:light-dark(#595854,#b3b2ac);--pan:light-dark(#ebe9e4,#26292b);--rule:light-dark(#c9c6bf,#44484b);--sel:light-dark(#1b50d8,#8db2ff);--on:light-dark(#fff,#0d1a33);--bad:light-dark(#bd1f14,#ff9a8c);--badbg:light-dark(#fbdcd7,#54251f);--field:light-dark(#fff,#1b1d1f);--sepc:light-dark(#0b7a5e,#5fd6b4);--u0:light-dark(#fad3a5,#80501f);--u1:light-dark(#dfa9b1,#74303d);--u2:light-dark(#b3d1f0,#2c527c);--u3:light-dark(#f5e69c,#6e5f16);--u4:light-dark(#b9dcb1,#31603a);--u5:light-dark(#cdc2ec,#4b3d78);--u6:light-dark(#a8ddd5,#22605a);--u7:light-dark(#f0c2a8,#7a412e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:17px;line-height:1.3}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:var(--field);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100%}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 20px}
+h1{font-size:24px;line-height:1.1;margin-right:auto}
+#next{background:var(--sel);color:var(--on);border-color:var(--sel);font-weight:700}#lay{color:var(--mut);font-variant-numeric:tabular-nums}
+#svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.stage{position:relative}
+#ed{position:absolute;width:76px;height:36px;padding:0 6px;border:2px solid var(--sel);border-radius:4px;background:var(--field);text-align:center;font-size:16px;transform:translate(-50%,-50%)}
+.dn{cursor:text}.dn rect{fill:transparent}.dn:hover text,.dn:focus-visible text{fill:var(--sel)!important;text-decoration:underline}.dn:focus-visible{outline:none}.dn:focus-visible rect{stroke:var(--sel);stroke-width:2}
+.stage.add,.stage.add *{cursor:crosshair!important}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:44px;height:20px}#ghost rect{fill:var(--bg);stroke:var(--sel);stroke-width:2.5}#ghost path{stroke:var(--sel);stroke-width:2}
+#msg{padding:10px 20px;height:68px;overflow:auto;border-top:1px solid var(--rule)}
+#msg.bad{color:var(--bad);font-weight:500}
+aside{background:var(--pan);padding:18px 20px 28px;overflow-y:auto}
+#hits rect{fill:transparent;cursor:pointer}
+#hits .x{cursor:ew-resize;touch-action:none}#hits .y{cursor:ns-resize;touch-action:none}
+#hits .x:hover,#hits .y:hover{fill:var(--sel);fill-opacity:.18}
+#hits :focus-visible{outline:none;stroke:var(--sel);stroke-width:2}
+svg text{font-size:14px;fill:var(--ink)}
+@media(max-width:800px){html,body{height:auto}.app{display:block;height:auto}#svg{height:min(62vh,96vw)}aside{overflow:visible}header,#msg,aside{padding-inline:16px}}
+body[data-level=floor] .u,body[data-level=unit] .fl{display:none!important}
+#back{display:flex;align-items:center;gap:8px;font-weight:700;border-color:var(--ink)}
+.brk{flex-basis:100%;height:0}body[data-level=unit] #reset{margin-right:auto}
+h1.tag{padding:8px 14px;border-radius:4px;background:var(--u)}
+#hits .unit{cursor:pointer}#hits .unit:hover,#hits .unit:focus-visible{fill:var(--ink);fill-opacity:.1}#hits .core{cursor:move;touch-action:none}#hits .core:hover{fill:var(--sel);fill-opacity:.14}
+#key{display:block;width:100%;margin-top:10px}#key [data-go]{cursor:pointer}#key [data-go]:hover{opacity:1}#key text{font-size:15px;font-weight:700}
+.urow{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;width:100%;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;padding:6px 4px;font-variant-numeric:tabular-nums}.urow i{width:20px;height:20px;border-radius:3px;border:1px solid var(--rule)}.urow small{display:block;color:var(--mut);font-size:14px}.urow small.bad{color:var(--bad);font-weight:500}.urow:hover b{text-decoration:underline}
+.cores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cores button{padding:8px;font-size:14px;line-height:1.25}.cores svg{display:block;width:100%;height:74px;margin-bottom:6px;pointer-events:none}.cores button[aria-pressed=true],.four button[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:-2px;font-weight:700}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.four button,.seg button{line-height:1.2;padding:6px}.four small,.seg small{color:var(--mut);font-size:13px}
+.tot{display:flex;justify-content:space-between;padding:7px 4px 0;font-variant-numeric:tabular-nums}
+.sub{margin-top:14px;font-weight:700;font-size:15px}
+</style>
+<div class="app"><main>
+<header><button id="back" class="u"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 2L4 8L10 14" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Whole floor</button><h1 id="ttl">Floor plan fitting</h1>
+<span class="u brk"></span><span id="lay" class="u" role="status"></span><button id="next" class="u">Change layout</button><span id="flay" class="fl" role="status"></span><button id="fnext" class="fl">Change layout</button><button id="addw" class="u">Add window</button><button id="mdoor" class="u">Move door</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="fitv">Fit view</button><button id="reset">Reset</button><a class="cta" href="https://muur.es/#contact" target="_top">Talk to us about your project</a><span class="langs" role="group" aria-label="Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></span></header>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Keep these sizes locked?</h2><p id="askmsg"></p><div id="asklist"></div>
+<div class="acts"><button id="askgo">Change layout</button><button id="asknone">Unlock all</button><button id="askno">Cancel</button></div></dialog>
+<div id="busy" role="status" hidden><p>Searching layouts…</p></div>
+<div id="ghost" aria-hidden="true" hidden><svg id="gs" viewBox="0 0 44 20" width="44" height="20"><path d="M2 10H42" stroke-dasharray="8 4"/></svg><svg id="gw" viewBox="0 0 44 20" width="44" height="20"><rect x="2" y="3" width="40" height="14"/><path d="M2 10H42"/></svg></div>
+<div class="stage"><svg id="svg" aria-label="Floor plan"><g id="draw"></g><g id="hits"></g><g id="top" pointer-events="none"></g><g id="dims"></g><g id="prev" pointer-events="none"></g></svg><input id="ed" inputmode="decimal" autocomplete="off" aria-label="New dimension in metres" hidden></div>
+<p id="msg" role="status"></p>
+</main>
+<style>
+section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 92px 112px;gap:8px;align-items:center;margin-top:8px}
+.f.two{grid-template-columns:minmax(0,1fr) 92px}
+.f input{width:100%;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--field);text-align:right;font-variant-numeric:tabular-nums}
+.f button{padding:0 6px;font-size:15px}
+.f button[aria-pressed=true]{background:var(--sel);color:var(--on);border-color:var(--sel)}
+.full{width:100%;margin-top:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.seg button[aria-pressed=true]{background:var(--sel);color:var(--on);border-color:var(--sel)}
+.pair{margin-top:12px;font-size:15px}
+.note{color:var(--mut);font-size:15px;margin-top:8px}
+.reg{display:grid;gap:8px;margin-top:8px}.reg button[aria-pressed=true]{background:var(--sel);color:var(--on);border-color:var(--sel)}
+#types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#types[hidden]{display:none}#types button{padding:0 8px;font-size:15px}
+.f.long{grid-template-columns:70px minmax(0,1fr)}.f.long input{text-align:left}.f select{width:100%;height:44px;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--field);color:inherit;font:inherit}
+#ask{width:min(440px,calc(100vw - 32px));padding:22px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}#ask::backdrop{background:rgb(0 0 0/.45)}#ask p{margin-top:6px;color:var(--mut)}
+#asklist{margin-top:12px;max-height:46vh;overflow-y:auto}#asklist label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--rule);cursor:pointer;font-variant-numeric:tabular-nums}#asklist input{width:20px;height:20px;margin:0;accent-color:var(--sel)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#askgo{background:var(--sel);color:var(--on);border-color:var(--sel);font-weight:700}
+#busy{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 55%,transparent);cursor:progress}#busy[hidden]{display:none}#busy p{padding:14px 22px;background:var(--ink);color:var(--bg);border-radius:4px;font-weight:700}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-bottom:1px solid var(--rule)}.row .del{border:0;background:none;padding:0;display:grid;place-items:center}.del path{stroke:var(--mut);stroke-width:2;fill:none}.del:hover path{stroke:var(--bad)}
+#list button[data-r]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;align-items:center;text-align:left;border:0;border-radius:0;background:none;padding:6px 4px;font-variant-numeric:tabular-nums}
+#list button[aria-current=true]{color:var(--sel);font-weight:700}
+#list .bad{color:var(--bad);font-weight:700}
+#tot{display:flex;justify-content:space-between;padding:10px 48px 0 4px;font-weight:700}
+
+/* ===== minimal, editor-like theme: white, near-black, one blue ===== */
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--mut:#606773;--pan:#fff;--rule:#e2e5ea;--line:#cfd4db;--sel:#2554f5;--sel2:#eaf0ff;--on:#fff;--bad:#c8261b;--badbg:#fde4e1;--field:#fff;--sepc:#0b7a5e;
+  --u0:#c6d9ff;--u1:#93b4f5;--u2:#e1ebff;--u3:#a9cdee;--u4:#b7c2f4;--u5:#7fa6ec;--u6:#d0e6f7;--u7:#a3b9e6}
+body{font:14px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-feature-settings:"zero" 1;letter-spacing:-.01em}
+h1{font-size:17px;font-weight:700;letter-spacing:-.02em}h1:not(.tag)::before{content:"~/ ";color:var(--sel)}
+h2{font-size:12px;font-weight:700;text-transform:lowercase;letter-spacing:.02em;color:var(--ink)}h2::before{content:"// ";color:var(--sel)}
+.sub{font-size:12px;font-weight:500;color:var(--mut);text-transform:lowercase}.sub::before{content:"# ";color:var(--line)}
+.note{font-size:12px;line-height:1.55}
+button{min-height:36px;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:13px;transition:border-color .12s,color .12s}
+button:hover:not(:disabled){border-color:var(--sel);color:var(--sel)}
+#next,#askgo{background:var(--sel);border-color:var(--sel);color:#fff;font-weight:500}#next:hover,#askgo:hover{background:#1a43d6;color:#fff}
+#back{border-color:var(--ink);font-weight:500}#back:hover{border-color:var(--sel)}
+.seg button[aria-pressed=true],.reg button[aria-pressed=true],.f button[aria-pressed=true]{background:var(--sel2);color:var(--sel);border-color:var(--sel);font-weight:700}
+.cores button[aria-pressed=true],.four button[aria-pressed=true]{outline:0;border-color:var(--sel);background:var(--sel2);color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+.f input,.f select{height:36px;border:1px solid var(--line);border-radius:2px;font-size:13px}.f input:focus,.f select:focus{outline:0;border-color:var(--sel);box-shadow:0 0 0 3px var(--sel2)}
+.f label,.f>span{font-size:13px}
+:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+aside{background:#fff;border-left:1px solid var(--rule);padding:16px 18px 28px}
+section+section{border-top:1px dashed var(--line);margin-top:18px;padding-top:14px}
+header{padding:12px 18px;border-bottom:1px solid var(--rule);gap:6px}
+#lay{font-size:12px;color:var(--mut)}#lay::before{content:"[";color:var(--line)}#lay::after{content:"]";color:var(--line)}#lay:empty::before,#lay:empty::after{content:none}
+.stage{background:#fff radial-gradient(circle,#dde1e7 1px,transparent 1.2px) 0 0/22px 22px}
+#msg{font-size:13px;height:56px;padding:9px 18px;color:var(--mut);border-top:1px solid var(--rule)}#msg::before{content:"> ";color:var(--sel);font-weight:700}#msg.bad::before{color:var(--bad)}
+#msg.bad{font-weight:400}
+svg text{font-size:13px}
+#ed{border-radius:2px;font-size:14px}
+.urow{padding:7px 2px}.urow i{border-radius:1px;border:0;width:14px;height:14px}.urow b{font-weight:500}.urow small{font-size:12px}
+#list button[data-r]{font-size:13px}#list button[aria-current=true]{color:var(--sel)}#tot{font-size:13px}.tot{font-size:13px}
+#key{border:1px solid var(--rule)}
+h1.tag{border-radius:2px;padding:6px 12px}
+#busy p{background:#fff;color:var(--sel);border:1px solid var(--sel);border-radius:2px;font-weight:500}#busy p::before{content:"$ "}
+#ask{border-radius:2px;border-color:var(--line);box-shadow:0 10px 40px rgb(0 0 0/.12)}#ask::backdrop{background:rgb(255 255 255/.7)}#ask h2{font-size:14px}
+#types button{font-size:13px}
+.del path{stroke:#9aa1ab}
+
+#next{background:var(--ink);border-color:var(--ink);color:#fff}#next:hover{background:#000;color:#fff;border-color:#000}
+#fnext{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}#fnext:hover{background:#000;color:#fff}
+#flay{font-size:12px;color:var(--mut);margin-left:4px}#flay::before{content:"[";color:var(--line)}#flay::after{content:"]";color:var(--line)}#flay:empty::before,#flay:empty::after{content:none}
+#zin,#zout{width:36px;padding:0;font-size:17px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.lays{max-height:268px;overflow-y:auto;margin-top:8px;border:1px solid var(--rule)}
+.lrow{display:grid!important;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:52px;padding:5px 8px;border:0;border-bottom:1px solid var(--rule);border-left:3px solid transparent;border-radius:0;text-align:left;font-size:12px;background:#fff}
+.lrow:last-child{border-bottom:0}.lrow svg{display:block;justify-self:center}.lrow small{display:block;color:var(--mut);font-size:11px}.lrow b{font-weight:700}
+.lrow[aria-current=true]{border-left-color:var(--sel);background:var(--sel2);color:var(--sel)}.lrow:hover{border-left-color:var(--sel)}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;border-bottom:1px solid var(--rule)}.ur .urow{border-bottom:0}
+.lkb{min-height:30px;width:30px;padding:0;display:grid;place-items:center;border-color:transparent;color:#a4abb5}.lkb[aria-pressed=true]{color:var(--sel);border-color:var(--sel);background:var(--sel2)}
+#lockb[aria-pressed=true]{color:var(--sel);border-color:var(--sel);background:var(--sel2)}
+.stage svg{cursor:grab}.stage svg:active{cursor:grabbing}
+.langs{display:flex;gap:0}.langs button{min-height:36px;width:40px;padding:0;border-radius:0;font-size:12px}.langs button+button{border-left:0}.langs button[aria-pressed=true]{color:var(--sel);border-color:var(--sel);background:var(--sel2);font-weight:700}
+.cta{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--sel);color:var(--sel);text-decoration:none;font-size:13px;font-weight:500}.cta:hover{background:var(--sel);color:#fff}
+:root{--bg:#f3f0ec;--ink:#1f1716;--mut:#776b67;--pan:#f3f0ec;--rule:#d9d1cb;--line:#cdc3bb;--sel:#6b2e2a;--sel2:#efe2dd;--on:#fff;--field:#fbf9f7;--bad:#b3261e;--badbg:#f6dcd7;--u0:#e6d6cb;--u1:#c9a29a;--u2:#ddd3c7;--u3:#b58780;--u4:#ece3d6;--u5:#a5766e;--u6:#d2c5b6;--u7:#e0bdb2}
+body{background:var(--bg)}aside{background:var(--bg);border-left:1px solid var(--rule)}button,.lrow{background:var(--field)}
+.stage{background:var(--bg) radial-gradient(circle,#dcd3cb 1px,transparent 1.2px) 0 0/22px 22px}
+#next,#fnext{background:var(--ink);border-color:var(--ink);color:var(--bg)}#next:hover,#fnext:hover{background:#000}
+button:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.cta{border-color:var(--sel);color:var(--sel)}.cta:hover{background:var(--sel);color:#fff}
+#busy p{color:var(--sel);border-color:var(--sel);background:var(--bg)}#ask{background:var(--bg)}
+.lrow[aria-current=true]{border-left-color:var(--sel);background:var(--sel2);color:var(--sel)}
+#ed{background:var(--field)}
+/* email gate */
+#gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(3px)}#gate[hidden]{display:none}
+#gate form{width:min(440px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);padding:28px;display:grid;gap:14px;box-shadow:0 20px 60px rgb(31 23 22/.12)}
+#gate h2{font-size:22px;text-transform:none}#gate h2::before{content:none}#gate p{color:var(--mut);font-size:14px}
+#gate input[type=email]{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--field);font:inherit;font-size:15px}
+#gate label{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--mut)}#gate label input{margin-top:2px;accent-color:var(--sel)}
+#gate .go{height:46px;background:var(--ink);color:var(--bg);border:0;border-radius:2px;font-weight:500;font-size:15px}#gate .go:hover{background:#000;color:var(--bg)}
+#gate .fine{font-size:11px}
+/* B: Inter Tight, as the website */
+body{font:15px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:0}
+h1:not(.tag)::before,h2::before,.sub::before,#msg::before,#lay::before,#lay::after,#flay::before,#flay::after{content:none!important}
+h1{font-size:19px;font-weight:700}h2{font-size:15px;text-transform:none;font-weight:700}.sub{text-transform:none;font-size:13px;color:var(--mut)}
+button{font-size:14px;font-weight:500}.note{font-size:13px}svg text{font-family:"Inter Tight",sans-serif}
+section+section{border-top:1px solid var(--rule)}.stage{background:var(--bg)}#back{display:none!important}
+#lk,#insp .f button[id^="k"],#insp .f:has(#ma),#insp .f:has(#mw),aside .u>section:has(#thk),aside .u>section:has(#dc){display:none!important}#insp .f{grid-template-columns:minmax(0,1fr) 92px}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.shapes button{display:grid;justify-items:center;gap:4px;padding:8px 4px;min-height:74px;font-size:13px}.shapes svg{width:40px;height:32px}.shapes path,.shapes rect{fill:var(--u0);stroke:var(--ink);stroke-width:2.4}
+.shapes button[aria-pressed=true]{border-color:var(--sel);background:var(--sel2);color:var(--sel);font-weight:700}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sides button{display:grid;gap:2px;justify-items:start;text-align:left;padding:8px 10px;min-height:54px}.sides b{font-weight:500}.sides small{color:var(--mut);font-size:12px}
+.sides button[aria-pressed=true]{border-color:var(--sel);background:var(--sel2);color:var(--sel)}.sides button[aria-pressed=true] small{color:var(--sel)}
+main{grid-template-rows:auto minmax(0,1fr) auto auto!important}
+#lays{border:0!important;margin:0!important;padding:10px 18px 12px!important;border-top:1px solid var(--rule)!important;background:var(--bg)}
+#lays h2{display:inline;margin-right:10px}#lays>.note{display:inline;font-size:12px}#lays .lays{display:flex;gap:8px;overflow-x:auto;max-height:none;border:0;margin-top:8px;padding-bottom:4px}
+#lays .lrow{flex:0 0 auto;display:grid!important;grid-template-columns:none;grid-template-rows:auto auto;justify-items:center;gap:4px;width:110px;min-height:0;padding:6px;border:1px solid var(--rule);border-left:1px solid var(--rule)}
+#lays .lrow[aria-current=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}#lays .lrow small{display:none}#lays .lrow span{font-size:11px;text-align:center}
+#lays #laysearch{width:auto;margin:8px 0 0}
+</style>
+<aside>
+<div id="pf" class="fl"></div>
+<div class="u">
+<section id="kp"><h2>Your home</h2><div id="cont"></div></section>
+<section id="circs"></section>
+<section id="lays"></section>
+<section><h2>Rooms</h2><div id="list"></div><p id="tot"></p><p class="note" id="need"></p>
+<button id="lk" class="full" hidden></button>
+<button id="addr" class="full" aria-expanded="false" aria-controls="types">Add room</button><div id="types" hidden></div></section>
+<section id="insp" aria-label="Selected element"></section>
+<section><h2>Wall thickness</h2><div id="thk"></div></section>
+<section><h2>Regulations</h2><div class="reg"><button id="dc" aria-pressed="false">Standard dwelling, DC-09</button><button id="sua" aria-pressed="false">Wheelchair dwelling, DB-SUA</button></div><p class="note" id="suan"></p></section>
+</div></aside></div>
+<script>
+/* ================= LANGUAGES =================
+   The program is written in English. Each other language is a dictionary of phrases, applied to whatever is on screen,
+   so new texts show in English until they are added here. LANG is kept in the browser. */
+const I18N={es:{
+'Floor plan fitting':'Planificador de reformas','Move door':'Mover puerta','Rectangular':'Rectangular','L shape':'En L','T shape':'En T','too small':'demasiado pequeña','too narrow':'demasiado estrecha','Corner cut away':'Esquina que falta','Narrower part':'Parte estrecha','Depth of the wide part (m)':'Fondo de la parte ancha (m)',
+'Outside measurements, over the walls. To move the front door, use Move door and click a wall.':'Medidas exteriores, por fuera de los muros. Para mover la puerta de entrada, pulsa Mover puerta y luego un muro.',
+'Click on an outer wall to place the front door.':'Pulsa en un muro exterior para colocar la puerta de entrada.','Click on an outer wall to place the front door. Press Esc to cancel.':'Pulsa en un muro exterior para colocar la puerta de entrada. Pulsa Esc para cancelar.',
+'Drag it to change the size of the home, or click its measurement.':'Arrástralo para cambiar el tamaño de la vivienda, o pulsa su cota.','Renovation planner':'Planificador de reformas','Your home':'Tu vivienda','These rooms do not fit in this outline. Remove a room, or make the home larger.':'Estas estancias no caben en este contorno. Quita una estancia o amplía la vivienda.',
+'Outside measurements, over the walls. Click a wall to make it a facade or a party wall, or to put the front door on it.':'Medidas exteriores, por fuera de los muros. Pulsa un muro para hacerlo fachada o medianera, o para poner en él la puerta de entrada.',
+'Facade: it can have windows.':'Fachada: puede tener ventanas.','Party wall: shared with a neighbour, without windows.':'Medianera: compartida con un vecino, sin ventanas.','front door':'puerta de entrada',
+'Put the front door on this wall':'Poner la puerta de entrada en este muro','From the start of the wall (m)':'Desde el inicio del muro (m)','Measured to the middle of the door, from the':'Medido hasta el centro de la puerta, desde el extremo','west end.':'oeste.','north end.':'norte.',
+'Add window to this wall':'Añadir ventana a este muro','Limit:':'Límite:','The rooms cannot adjust any further.':'Las estancias no pueden ajustarse más.','Cannot move: every size in that direction is locked.':'No se puede mover: todas las medidas en esa dirección están bloqueadas.',
+'The outline was adjusted, because the locked or minimum sizes could not absorb the new thickness.':'El contorno se ha ajustado, porque las medidas bloqueadas o mínimas no podían absorber el nuevo espesor.','Unlock a size, or change the outline.':'Desbloquea una medida o cambia el contorno.','Prototype limit: 30 m.':'Límite del prototipo: 30 m.','Talk to us about your project':'Habla con nosotros de tu proyecto','Floor plan':'Plano','Whole floor':'Planta completa',
+'Change layout':'Cambiar distribución','Add window':'Añadir ventana','Room separation':'Separación de espacios','Undo':'Deshacer','Redo':'Rehacer','Fit view':'Encuadrar','Reset':'Reiniciar','Zoom in':'Acercar','Zoom out':'Alejar',
+'Searching layouts…':'Buscando distribuciones…','Keep these sizes locked?':'¿Mantener estas medidas bloqueadas?','Choose which sizes the new layout must keep. Everything else can change.':'Elige qué medidas debe mantener la nueva distribución. Todo lo demás puede cambiar.','Unlock all':'Desbloquear todas','Cancel':'Cancelar',
+'No layout keeps all of these sizes. Unlock some and try again.':'Ninguna distribución mantiene todas estas medidas. Desbloquea alguna y vuelve a probar.',
+/* rooms */
+'Living-kitchen':'Salón-cocina','Living room':'Salón','Dining room':'Comedor','Kitchen':'Cocina','Main bedroom':'Dormitorio principal','Bedroom':'Dormitorio','Bathroom':'Baño','Toilet':'Aseo','Entrance hall':'Vestíbulo','Corridor':'Pasillo','Study':'Estudio','Storage':'Almacenaje',
+'Living':'Salón','Dining':'Comedor','Main bed':'Dorm. ppal.','Bed':'Dorm.','Bath':'Baño','Hall':'Vestíbulo','Store':'Almac.',
+'bedrooms':'dormitorios','bedroom':'dormitorio','Studio':'Estudio','L-shaped':'en L','U-shaped':'en U','check inside':'revisar dentro','Shape changed: new layout when you open it':'Forma cambiada: nueva distribución al abrirla',
+/* side panel, apartment */
+'Position on the floor':'Posición en la planta','Click another apartment to go straight to it.':'Pulsa otra vivienda para ir directamente a ella.','Lock this outline':'Bloquear este contorno','Outline locked: click to unlock':'Contorno bloqueado: pulsa para desbloquear',
+'Circulation':'Circulación','Corridor':'Pasillo','Mixed':'Mixto','Open plan':'Planta abierta','Hall and corridors':'Vestíbulo y pasillos',
+'Bedrooms and bathrooms open off the entrance hall or a corridor.':'Los dormitorios y baños abren al vestíbulo o a un pasillo.',
+'Bedrooms may open off the living room. A bathroom still opens off a hall, or from a bedroom when there is a second bathroom.':'Los dormitorios pueden abrir al salón. Un baño sigue abriendo a un vestíbulo o pasillo, o a un dormitorio si hay un segundo baño.',
+'No corridor. The front door opens into an entrance area of the living room, and any room may open off it.':'Sin pasillo. La puerta de entrada abre a una zona de acceso del salón, y cualquier estancia puede abrir a él.',
+'A bathroom is never the only way into another room (DC-09).':'Un baño nunca es el único paso a otra estancia (DC-09).',
+'Layouts':'Distribuciones','Layout':'Distribución','No search yet for this apartment.':'Aún no se ha buscado para esta vivienda.','Rooms, sizes or rules changed since the last search.':'Las estancias, medidas o normas han cambiado desde la última búsqueda.','Search layouts':'Buscar distribuciones',
+'found, most even sizes first.':'encontradas, primero las de tamaños más parecidos.','none meets every minimum':'ninguna cumple todos los mínimos','Lower score is better.':'Cuanto menor la puntuación, mejor.','found':'encontradas','score':'puntuación',
+'meets all minimums':'cumple todos los mínimos','odd proportions':'proporciones raras','below some minimums':'por debajo de algún mínimo',
+'Rooms':'Estancias','Total usable':'Superficie útil total','Minimum areas add up to':'Las superficies mínimas suman','The outline holds':'El contorno tiene','including halls and interior walls.':'incluidos pasillos y tabiques.',
+'Locked sizes':'Medidas bloqueadas','Add room':'Añadir estancia','Delete room':'Eliminar estancia','Delete':'Eliminar','Delete window':'Eliminar ventana',
+'Select a wall or a room':'Selecciona un muro o una estancia','Selected element':'Elemento seleccionado',
+'Click any dimension or room name on the plan to change it. Drag a wall or a window to move it. Click a room to type or lock its sizes.':'Pulsa cualquier cota o nombre de estancia en el plano para cambiarlo. Arrastra un muro o una ventana para moverlo. Pulsa una estancia para escribir o bloquear sus medidas.',
+'Name':'Nombre','Type':'Tipo','Length (m)':'Largo (m)','Width (m)':'Ancho (m)','Depth (m)':'Fondo (m)','Minimum area (m²)':'Superficie mínima (m²)','Minimum width (m)':'Ancho mínimo (m)','Lock':'Bloquear','Locked':'Bloqueado','Unlock':'Desbloquear','Flexible':'Libre',
+'The front door always opens here.':'La puerta de entrada siempre abre aquí.','With no separate corridor, it also leads to the other rooms.':'Sin pasillo propio, también da paso a las demás estancias.',
+'Every plan keeps its entrance hall, because the front door opens there.':'Toda planta conserva su vestíbulo, porque la puerta de entrada abre ahí.','Keep at least two rooms.':'Deja al menos dos estancias.','Twelve rooms is the most this prototype handles.':'Este prototipo admite como máximo doce estancias.',
+'Wall thickness':'Espesor de muros','Interior wall':'Tabique','Interior walls':'Tabiques','Wall thickness must be between 0,05 and 1,00 m.':'El espesor debe estar entre 0,05 y 1,00 m.',
+'Regulations':'Normativa','Standard dwelling, DC-09':'Vivienda estándar, DC-09','Wheelchair dwelling, DB-SUA':'Vivienda adaptada, DB-SUA','Off. Only your own minimums apply.':'Desactivada. Solo se aplican tus mínimos.','With both on, the stricter value applies.':'Con las dos activas, se aplica el valor más exigente.',
+'DC-09: minimum areas and distances for any home in the Comunitat Valenciana.':'DC-09: superficies y distancias mínimas para cualquier vivienda de la Comunitat Valenciana.',
+'DB-SUA Annex A: widths and 1,50 m turning circles for wheelchair users. It sets no areas.':'DB-SUA Anejo A: anchos y círculos de giro de 1,50 m para usuarios de silla de ruedas. No fija superficies.',
+'All rooms meet their minimums.':'Todas las estancias cumplen sus mínimos.','No layout meets every minimum here, so this is one of the closest.':'Ninguna distribución cumple todos los mínimos aquí, así que esta es de las más cercanas.',
+'This is the closest layout for this outline.':'Esta es la distribución más cercana para este contorno.','This is the only layout that meets every minimum in this outline.':'Es la única distribución que cumple todos los mínimos en este contorno.',
+'These rooms do not fit in this outline with the front door on the landing. Remove a room, or enlarge the apartment on the whole floor.':'Estas estancias no caben en este contorno con la puerta de entrada al rellano. Quita una estancia o amplía la vivienda en la planta completa.',
+'No layout works with this circulation in this outline.':'Ninguna distribución funciona con esta circulación en este contorno.','The corridor stays: without it, some rooms cannot be reached.':'El pasillo se mantiene: sin él, a algunas estancias no se puede llegar.',
+'The layout does not follow the outline':'La distribución no sigue el contorno','no window':'sin ventana','no way in':'sin acceso','Front door':'Puerta de entrada','does not reach the landing':'no llega al rellano','does not reach the front door':'no llega a la puerta de entrada','minimum':'mínimo','width':'ancho',
+'Click on a facade to place the window. Press Esc to cancel.':'Pulsa en una fachada para colocar la ventana. Pulsa Esc para cancelar.','Click on an outer wall to place the window.':'Pulsa en un muro exterior para colocar la ventana.',
+'Click on an interior wall to replace it with a room separation. Click on a separation to put the wall back. Press Esc to cancel.':'Pulsa en un tabique para sustituirlo por una separación de espacios. Pulsa en una separación para volver a poner el tabique. Pulsa Esc para cancelar.',
+'Click on a wall between two rooms.':'Pulsa en un muro entre dos estancias.','Drag it along the wall, or click any dimension on the plan.':'Arrástrala a lo largo del muro, o pulsa cualquier cota del plano.',
+'Drag it, or use the arrow keys, in 5 cm steps. The outline does not change.':'Arrástralo, o usa las flechas, en pasos de 5 cm. El contorno no cambia.',
+'Moved as far as possible: a window stays inside its room, 10 cm from walls and other windows.':'Movida todo lo posible: una ventana queda dentro de su estancia, a 10 cm de muros y de otras ventanas.',
+'No free space for another window on this wall. Make one narrower first.':'No queda sitio para otra ventana en este muro. Estrecha antes una.','is a party wall, so it has no windows.':'es medianera, así que no tiene ventanas.',
+'Window':'Ventana','Window set to':'Ventana ajustada a','New dimension in metres':'Nueva cota en metros','New room name':'Nuevo nombre de estancia',
+'This size comes from the apartment outline. Change it on the whole floor.':'Esta medida viene del contorno de la vivienda. Cámbiala en la planta completa.','This size is set by the outline.':'Esta medida la fija el contorno.',
+'Cannot move: the sizes on one side are locked, or it lines up with the corner of the core.':'No se puede mover: las medidas de un lado están bloqueadas, o coincide con la esquina del núcleo.','Cannot move: the sizes on one side are locked.':'No se puede mover: las medidas de un lado están bloqueadas.',
+'the other rooms cannot absorb more. Unlock a size, or change the outline on the whole floor.':'las demás estancias no pueden absorber más. Desbloquea una medida o cambia el contorno en la planta completa.','Set to':'Ajustado a',
+'Type a number, for example 3,20.':'Escribe un número, por ejemplo 3,20.','Allowed here:':'Permitido aquí:',
+'Facade':'Fachada','Party wall, without windows.':'Medianera, sin ventanas.','Its position and type are set on the whole floor.':'Su posición y tipo se fijan en la planta completa.',
+'North wall':'Muro norte','South wall':'Muro sur','East wall':'Muro este','West wall':'Muro oeste',
+/* whole floor */
+'Click an apartment to go inside. Drag the core, a party wall or the facade to change the floor.':'Pulsa una vivienda para entrar. Arrastra el núcleo, una medianera o la fachada para cambiar la planta.',
+'Apartments on this floor':'Viviendas en esta planta','Apartments':'Viviendas','Apartment':'Vivienda','Access':'Acceso','Central core':'Núcleo central','Exterior gallery':'Galería exterior','Corridor, flats on one side':'Pasillo, viviendas a un lado','Corridor, flats on both sides':'Pasillo, viviendas a ambos lados',
+'Floor layouts':'Distribuciones de planta','Find floor layouts':'Buscar distribuciones de planta','Other ways to divide this floor, keeping the core where it is':'Otras formas de dividir esta planta, con el núcleo donde está','and the locked apartments as they are':'y las viviendas bloqueadas como están',
+'An apartment whose outline changes gets a new layout when you open it.':'Una vivienda cuyo contorno cambie tendrá una nueva distribución al abrirla.','apartments 1 to':'viviendas 1 a','No other way to divide this floor was found.':'No se ha encontrado otra forma de dividir esta planta.',
+'Core':'Núcleo','Stair facing lift':'Escalera frente al ascensor','Facing, with fire lobby':'Enfrentados, con vestíbulo de independencia','Stair beside lift':'Escalera junto al ascensor','Beside, with fire lobby':'Juntos, con vestíbulo de independencia',
+'Drag the core on the plan to move it.':'Arrastra el núcleo en el plano para moverlo.','Lift':'Ascensor','Shaft width (m)':'Ancho del hueco (m)','Shaft depth (m)':'Fondo del hueco (m)','Concrete walls (m)':'Muros de hormigón (m)',
+'Stair and landing':'Escalera y rellano','Stair':'Escalera','Flight width (m)':'Ancho de tramo (m)','Stair walls (m)':'Muros de escalera (m)','Landing width (m)':'Ancho del rellano (m)','Floor to floor (m)':'Altura entre plantas (m)','Storeys':'Plantas',
+'risers of':'contrahuellas de','cm, treads of 28 cm.':'cm, huellas de 28 cm.','Evacuation height about':'Altura de evacuación de unos',
+'DB-SI allows an open stair up to 14 m.':'El DB-SI permite una escalera no protegida hasta 14 m.','DB-SI asks for a protected stair between 14 and 28 m. A fire lobby is not compulsory.':'El DB-SI pide una escalera protegida entre 14 y 28 m. El vestíbulo de independencia no es obligatorio.','DB-SI asks for a protected stair between 14 and 28 m.':'El DB-SI pide una escalera protegida entre 14 y 28 m.',
+'Above 28 m, DB-SI asks for a specially protected stair, normally with a fire lobby.':'Por encima de 28 m, el DB-SI pide una escalera especialmente protegida, normalmente con vestíbulo de independencia.',
+'Position of the core':'Posición del núcleo','From west facade (m)':'Desde fachada oeste (m)','From north facade (m)':'Desde fachada norte (m)','Centre the core':'Centrar el núcleo','Centre it':'Centrarlo','At the end':'Al extremo',
+'Building':'Edificio','Facade (m)':'Fachada (m)','Party wall (m)':'Medianera (m)','Areas':'Superficies','Built':'Construida','Usable, apartments':'Útil, viviendas','Core and landing':'Núcleo y rellano','Usable / built':'Útil / construida',
+'Gallery, outside the building':'Galería, fuera del edificio','Gallery width (m)':'Ancho de galería (m)','Corridor width (m)':'Ancho de pasillo (m)','Gallery':'Galería','Along the facade':'A lo largo de la fachada','Runs':'Dirección','West to east':'De oeste a este','North to south':'De norte a sur','long side':'lado largo','short side':'lado corto','long':'largo','short':'corto',
+'North':'Norte','South':'Sur','East':'Este','West':'Oeste','Courtyard':'Patio','Street':'Calle','Landing':'Rellano','Lobby':'Vestíbulo',
+'No fire lobby':'Sin vestíbulo de independencia','Fire lobby':'Vestíbulo de independencia','Stair and lift sit side by side and open onto the gallery.':'Escalera y ascensor van juntos y abren a la galería.','Stair and lift sit side by side and open onto the corridor.':'Escalera y ascensor van juntos y abren al pasillo.','Drag the core along it to move it.':'Arrastra el núcleo a lo largo para moverlo.',
+'DB-SUA: an accessible route is at least 1,20 m wide, with room for a 1,50 m turning circle.':'DB-SUA: un itinerario accesible tiene al menos 1,20 m de ancho, con sitio para un círculo de giro de 1,50 m.',
+'Farthest front door to the stair: about':'Puerta de vivienda más alejada de la escalera: unos','m along the gallery.':'m por la galería.','m along the corridor.':'m por el pasillo.','DB-SI allows 25 m with one stair.':'El DB-SI permite 25 m con una sola escalera.',
+'DB-SI allows 25 m to the exit of a floor with one stair, so this needs a second stair or a shorter route.':'El DB-SI permite 25 m hasta la salida de planta con una sola escalera, así que hace falta una segunda escalera o un recorrido más corto.',
+'A party wall has no windows.':'Una medianera no tiene ventanas.','Party wall':'Medianera','locked':'bloqueada','Lock outline':'Bloquear contorno','Outline locked':'Contorno bloqueado',
+'Unlock the locked apartments first: this change redraws every outline.':'Desbloquea antes las viviendas bloqueadas: este cambio redibuja todos los contornos.','Locked apartments keep their outline.':'Las viviendas bloqueadas conservan su contorno.',
+'That is as far as it goes: every apartment needs its own door onto the landing and enough width.':'Hasta aquí se puede: cada vivienda necesita su propia puerta al rellano y anchura suficiente.',
+'Each apartment needs at least 3 m of width and 22 m², and a party wall cannot cross the core.':'Cada vivienda necesita al menos 3 m de ancho y 22 m², y una medianera no puede cruzar el núcleo.',
+'The core cannot cross a party wall, and the apartments beside it need at least 3 m.':'El núcleo no puede cruzar una medianera, y las viviendas a su lado necesitan al menos 3 m.',
+'The core stays at least 2,60 m from the facade, and every apartment needs its own door onto the landing.':'El núcleo queda al menos a 2,60 m de la fachada, y cada vivienda necesita su propia puerta al rellano.',
+'That is as small as this floor can get with this core and these apartments.':'Esta planta no puede ser más pequeña con este núcleo y estas viviendas.','That is as small as this floor can get with these apartments.':'Esta planta no puede ser más pequeña con estas viviendas.',
+'That does not fit on this floor. Make the building larger or use fewer apartments.':'No cabe en esta planta. Agranda el edificio o usa menos viviendas.','That does not fit on this floor. Make the building longer or use fewer apartments.':'No cabe en esta planta. Alarga el edificio o usa menos viviendas.','That does not fit on this floor.':'No cabe en esta planta.',
+'That number of apartments does not fit on this floor. Make the building longer.':'Ese número de viviendas no cabe en esta planta. Alarga el edificio.','That number of apartments does not fit on this floor.':'Ese número de viviendas no cabe en esta planta.','This access does not fit on this floor.':'Este acceso no cabe en esta planta.',
+'The party walls went back to their standard places to make this fit.':'Las medianeras han vuelto a su posición estándar para que quepa.','The landing is now 2,75 m wide, so that all five apartments can reach it.':'El rellano tiene ahora 2,75 m, para que las cinco viviendas lleguen a él.',
+'Change the building size to change this.':'Cambia el tamaño del edificio para cambiar esto.','Prototype limit: 80 m.':'Límite del prototipo: 80 m.','Prototype limit: 60 m.':'Límite del prototipo: 60 m.',
+'The building is now':'El edificio mide ahora','m, a usual size for this access. Change it below.':'m, un tamaño habitual para este acceso. Cámbialo abajo.','m, so that the apartments keep a usual depth. Change it below.':'m, para que las viviendas mantengan un fondo habitual. Cámbialo abajo.',
+'The rooms of':'Las estancias de','do not fit in its new shape. Move a party wall or the core, or undo the last change.':'no caben en su nueva forma. Mueve una medianera o el núcleo, o deshaz el último cambio.','No layout was found for':'No se ha encontrado distribución para','in this shape. Move a party wall or the core and try again.':'con esta forma. Mueve una medianera o el núcleo y vuelve a probar.'
+},en:{}};
+const I18R={es:[[/^Layout (\d+) of (\d+)$/,'Distribución $1 de $2'],[/^Closest (\d+) of (\d+)$/,'Aproximada $1 de $2'],[/(\d+) found/,'$1 encontradas'],[/^Allowed here: ([\d,]+) to ([\d,]+)\.$/,'Permitido aquí: de $1 a $2.'],[/^Locked sizes \((\d+)\)$/,'Medidas bloqueadas ($1)'],
+  [/^(\d+) bedrooms?/,(m,n)=>n+(n==='1'?' dormitorio':' dormitorios')],[/ (\d+) more\./,' $1 más.'],[/^Open (.*)$/,'Abrir $1'],[/: lock size$/,': bloquear medida'],[/: unlock size$/,': desbloquear medida'],[/^([^.]+) and ([^.]+)$/,'$1 y $2'],[/^Rename (.*)$/,'Renombrar $1'],[/^Edit (.*)$/,'Editar $1'],[/^(Lock|Unlock) the outline of (.*)$/,(m,a,b)=>(a==='Lock'?'Bloquear el contorno de ':'Desbloquear el contorno de ')+b]],en:[]};
+let LANG=(()=>{try{const m=localStorage.getItem('muur-lang');return localStorage.getItem('encaje-lang')||(m==='en'||m==='nl'?'en':'es')}catch{return'es'}})();
+const RXC={};
+function rx(l){if(RXC[l])return RXC[l];const k=Object.keys(I18N[l]).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return RXC[l]=new RegExp(`(?<![A-Za-zÀ-ÿ])(?:${k.join('|')})(?![A-Za-zÀ-ÿ])`,'g')}
+function tr(s){if(LANG==='en'||!s||!/[A-Za-z]/.test(s))return s;const D=I18N[LANG],t=s.trim();if(D[t]!=null)return s.replace(t,D[t]);let o=s;for(const[r,v]of I18R[LANG])o=o.replace(r,v);return o.replace(rx(LANG),m=>D[m])}
+const TR_ATTR=['aria-label','title','placeholder'];
+function trNode(n){if(LANG==='en')return;if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1)return;for(const a of TR_ATTR){const v=n.getAttribute(a);if(v){const w=tr(v);if(w!==v)n.setAttribute(a,w)}}
+  const w=document.createTreeWalker(n,5);let c;while(c=w.nextNode()){if(c.nodeType===3){if(/^(SCRIPT|STYLE)$/.test(c.parentNode.nodeName))continue;const v=tr(c.nodeValue);if(v!==c.nodeValue)c.nodeValue=v}else for(const a of TR_ATTR){const v=c.getAttribute(a);if(v){const x=tr(v);if(x!==v)c.setAttribute(a,x)}}}}
+new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else for(const n of m.addedNodes)trNode(n)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});
+function setLang(l){try{localStorage.setItem('encaje-lang',l)}catch{}location.reload()}
+document.documentElement.lang=LANG;addEventListener('DOMContentLoaded',()=>trNode(document.body));if(document.readyState!=='loading')trNode(document.body);
+
+{
+const $=i=>document.getElementById(i), STEP=.05, HARD=.6, MAX=30, KEY='encaje-v2';
+const copy=o=>JSON.parse(JSON.stringify(o)), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const f=(v,d=2)=>v.toFixed(d).replace('.',','), sum=a=>a.reduce((p,c)=>p+c,0);
+
+/* Rooms are data: S.r = [{id,type,name}]. day = needs daylight, big = share of the spare area, fixed = wanted area, win = standard window. */
+const TYPES={
+  lk:{name:'Living-kitchen',short:'Living',m:[18,2.7],day:1,big:26,win:2.4,open:1},
+  liv:{name:'Living room',short:'Living',m:[12,2.7],day:1,big:20,win:2.4,open:1},
+  din:{name:'Dining room',short:'Dining',m:[8,2.5],day:1,big:10,win:1.7,open:1},
+  kit:{name:'Kitchen',short:'Kitchen',m:[5,1.8],day:1,big:9,win:1.2},
+  bed1:{name:'Main bedroom',short:'Main bed',m:[10,2.6],day:1,big:13.5,win:1.7},
+  bed:{name:'Bedroom',short:'Bed',m:[6,2],day:1,big:10.5,win:1.7},
+  bath:{name:'Bathroom',short:'Bath',m:[3,1.5],fixed:4.6,win:.6},
+  wc:{name:'Toilet',short:'WC',m:[1.5,.9],fixed:1.9,win:.6},
+  ent:{name:'Entrance hall',short:'Hall',m:[2,1.2],fixed:3.6},
+  hall:{name:'Corridor',short:'Corridor',m:[0,.9]},
+  stu:{name:'Study',short:'Study',m:[6,2],day:1,big:9,win:1.7},
+  sto:{name:'Storage',short:'Store',m:[1.5,1],fixed:2.4}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* Room separations: S.sep lists pairs of rooms that touch with no wall between them. */
+const sepd=(a,b)=>(S.sep||[]).some(q=>q[0]===a&&q[1]===b||q[0]===b&&q[1]===a);
+/* thickness between child i and the next one of a cut */
+const gapAt=(ch,i)=>!ch[i].dir&&!ch[i+1].dir&&sepd(ch[i].id,ch[i+1].id)?0:S.t.i;
+const gaps=ch=>{let t=0;for(let i=0;i<ch.length-1;i++)t+=gapAt(ch,i);return t};
+const room=id=>S.r.find(q=>q.id===id)||(S.v||[]).find(q=>q.id===id), first=t=>S.r.find(q=>q.type===t)?.id;
+/* There is always one entrance hall, and the front door opens into it. With no separate corridor it also serves the rooms.
+   (The other options only cover plans saved before it existed.) */
+const isHall=t=>t==='hall'||t==='ent', corridor=q=>q.type==='hall'||q.type==='ent'&&!first('hall');
+const entryId=()=>first('ent')||first('hall')||first('lk')||first('liv')||S.r[0].id;
+const shortName=q=>{const t=TYPES[q.type];return q.name.startsWith(t.name)?t.short+q.name.slice(t.name.length):q.name};
+function autoName(type,skip){const b=TYPES[type].name,used=S.r.filter(q=>q.id!==skip).map(q=>q.name);let n=type==='bed'?2:1;for(;;n++){const t=n===1?b:b+' '+n;if(!used.includes(t))return t}}
+/* Topology: a tree of cuts kept in S.g, e.g. ['x','sal',['y','pas','dp']]. x = side by side, y = stacked. */
+let root,nodes={},rooms=[],built='';
+function tree(spec,p,all,c={i:0}){const q=Array.isArray(spec)?null:room(spec),n=q?{id:spec,type:q.type,name:q.name,p}:{id:'g'+c.i++,dir:spec[0],p};
+  all[n.id]=n;if(n.dir)n.ch=spec.slice(1).map(q=>tree(q,n,all,c));n.v=n.type==='void'||!!n.ch?.some(k=>k.v);return n}
+/* pieces that can trade size with c: all of its row, or its side of the core */
+const mates=c=>{const l=c.p.ch,j=l.findIndex(k=>k.v),i=l.indexOf(c);return j<0?l:i<j?l.slice(0,j):i>j?l.slice(j+1):[c]};
+function build(){const k=JSON.stringify([S.g,S.r]);if(k===built)return;built=k;nodes={};root=tree(S.g,null,nodes);rooms=S.r.map(q=>nodes[q.id])}
+/* CTE DB-SUA, Annex A, dwelling accessible to wheelchair users.
+   w = least short side; fig = rectangles of which one must fit, either way round.
+   The code gives widths and turning circles. The rectangles are derived from them with the furniture named in txt. */
+const bedSua=(big)=>big?'Derived size: 3,00 × 2,90 or 2,40 × 3,50 m, with a 1,50 × 2,00 m bed and no wardrobe.':'Derived size: 2,40 × 2,90 or 1,80 × 3,50 m, with a 0,90 × 2,00 m bed and no wardrobe.';
+const SUA={
+  entry:{w:1.5,c:1,txt:'DB-SUA: clear width of 1,10 m, and a 1,50 m turning circle at the entrance. The front door opens here, so it needs 1,50 m.'},
+  hall:{w:1.1,txt:'DB-SUA: clear width of 1,10 m.'},
+  lk:{w:2.1,c:2,txt:'DB-SUA: a 1,50 m turning circle in the living area and another in the kitchen. Derived width: 2,10 m, with a 0,60 m worktop.'},
+  liv:{w:1.5,c:1,txt:'DB-SUA: a 1,50 m turning circle, clear of furniture.'},
+  kit:{w:2.1,c:1,txt:'DB-SUA: a 1,50 m turning circle. Derived width: 2,10 m, with a 0,60 m worktop.'},
+  bed1:{w:2.4,c:1,fig:[[3,2.9],[2.4,3.5]],txt:'DB-SUA: a 1,50 m turning circle, 0,90 m beside the bed and 0,90 m at its foot. '+bedSua(1)},
+  bed:{w:1.8,c:1,fig:[[2.4,2.9],[1.8,3.5]],txt:'DB-SUA: a 1,50 m turning circle, 0,90 m beside the bed and 0,90 m at its foot. '+bedSua(0)},
+  bath:{w:1.8,c:1,fig:[[1.8,2.2]],txt:'DB-SUA: a 1,50 m turning circle, 0,80 m beside the toilet, and a door that slides or opens outwards. Derived size: 1,80 × 2,20 m, with a level shower.'},
+  bath2:{w:0,txt:'DB-SUA: only one bathroom has to be accessible, and that is the first one.'}};
+/* DC-09, Comunitat Valenciana, ordinary dwelling: a = least area, w and fig as above, c = free circles to draw. */
+const DC={
+  entry:{w:1.2,c:1,txt:'DC-09: corridors 0,90 m wide, and a 1,20 m free circle at the entrance. The front door opens here, so it needs 1,20 m.'},
+  hall:{w:.9,txt:'DC-09: corridors at least 0,90 m wide.'},
+  lk:{a:18,w:2.5,c:2,fig:[[3,2.5]],txt:'DC-09: 18 m² for a living-dining-kitchen, a 1,20 m free circle, and room for a 3,00 × 2,50 m furniture area.'},
+  liv:{a:9,w:2.5,c:1,fig:[[3,2.5]],txt:'DC-09: 9 m², a 1,20 m free circle and a 3,00 × 2,50 m furniture area. A living room that also holds the dining table needs 16 m².'},
+  din:{a:8,w:2.5,c:1,txt:'DC-09: 8 m², a 1,20 m free circle and a 2,50 m circle for the table.'},
+  kit:{a:5,w:1.6,c:1,txt:'DC-09: 5 m², a 1,20 m free circle and 1,60 m between walls. A kitchen with a dining table needs 12 m².'},
+  bed1:{a:10,w:2.6,fig:[[2.6,2.6]],txt:'DC-09: with two or more bedrooms, one has at least 10 m². One double bedroom fits a 2,60 × 2,60 m furniture area.'},
+  bed:{a:6,w:1.8,fig:[[2,1.8]],txt:'DC-09, counted as a single bedroom: 6 m² and a 2,00 × 1,80 m furniture area. A double needs 8 m².'},
+  bath:{a:3,w:1.2,c:1,txt:'DC-09: 3 m², and a 1,20 m free circle in at least one bathroom.'},
+  bath2:{a:3,w:0,txt:'DC-09: 3 m². The free circle is only needed in one bathroom.'},
+  wc:{a:1.5,w:0,txt:'DC-09: 1,5 m² for a toilet.'}};
+const NONE={w:0,txt:''};
+const ruleFor=(set,id)=>{const t=room(id).type;return set[t==='ent'||t==='hall'&&id===entryId()?'entry':t==='bath'&&id!==first('bath')?'bath2':t]||NONE};
+const rules=()=>[S.dc&&['DC-09',id=>ruleFor(DC,id)],S.sua&&['DB-SUA',id=>ruleFor(SUA,id)]].filter(Boolean);
+const minW=id=>Math.max(S.m[id][1],...rules().map(q=>q[1](id).w));
+const fits=(r,[a,b])=>(r.w>a-.004&&r.h>b-.004)||(r.w>b-.004&&r.h>a-.004);
+const TN={f:'Facade',p:'Party wall',i:'Interior wall'};
+/* ================= ONE HOME ONLY: the muur renovation planner. No building, no core: one outline, its walls and its front door. ================= */
+const SOLO=true,SKEY='muur-planner-demo-s';
+/* Shapes: rect, L (a corner cut away at the north-east) or T (a wide part on top, a narrower part below, centred).
+   S.nw/S.nd = size of the L's cut corner; S.sw = width of the T's lower part, S.bd = depth of its wide part. All outside measurements. */
+function soloFrame(){S.t.p=S.t.f;S.w={N:'f',S:'f',E:'f',W:'f'};const[a,b,c,d]=S.c,f=S.t.f,i=S.t.i,x0=a+f,y0=b+f,x1=c-f,y1=d-f,W=c-a,D=d-b,R0=(p,q,u,v)=>({x:p,y:q,w:u-p,h:v-q});S.v=[];
+  if(S.shape==='L'){S.nw=clamp(S.nw??W*.3,1.6,W-2.8);S.nd=clamp(S.nd??D*.35,1.6,D-2.8);const nx=c-S.nw,ny=b+S.nd;
+    S.reg=[R0(x0,y0,nx-f,y1),R0(x0,ny+f,x1,y1)];S.v=[{id:'v0',type:'void',name:'Outside',...R0(nx-f+i,y0,x1,ny+f-i)}]}
+  else if(S.shape==='T'){S.sw=clamp(S.sw??W*.6,2.8,W-3.2);S.bd=clamp(S.bd??D*.5,2.8,D-2);const sx0=(a+c)/2-S.sw/2,sx1=sx0+S.sw,by=b+S.bd;
+    S.reg=[R0(x0,y0,x1,by-f),R0(sx0+f,y0,sx1-f,y1)];S.v=[{id:'v0',type:'void',name:'Outside',...R0(x0,by-f+i,sx0+f-i,y1)},{id:'v1',type:'void',name:'Outside',...R0(sx1-f+i,by-f+i,x1,y1)}]}
+  else S.reg=[R0(x0,y0,x1,y1)];
+  /* the front door: on a stretch of outer wall that the home really touches */
+  const k=S.door.k,v=k==='W'||k==='E',face={W:x0,E:x1,N:y0,S:y1}[k],on=S.reg.filter(q=>Math.abs((k==='W'?q.x:k==='E'?q.x+q.w:k==='N'?q.y:q.y+q.h)-face)<1e-4),
+    lo=Math.min(...on.map(q=>v?q.y:q.x)),hi=Math.max(...on.map(q=>v?q.y+q.h:q.x+q.w)),m=clamp(lo+S.door.p,lo+.6,hi-.6);S.door.p=+(m-lo).toFixed(3);
+  S.ent=[{v:v?1:0,at:face,d:k==='E'||k==='S'?1:-1,a:m-.6,b:m+.6,t:f}]}
+const th=k=>S.t[S.w[k]], ths=ax=>ax==='x'?th('W')+th('E'):th('N')+th('S');
+const fix=o=>o;
+let S=null,cur=null,R={},P=[],sel=null,undo=[],redo=[],drag=null,view=null,note='';
+
+/* Range of each piece in one direction: [min, max]. */
+function range(n,ax,hard,free){
+  if(!free&&n.p&&n.p.dir===ax&&S.n[n.id].k)return[S.n[n.id].s,S.n[n.id].s];
+  if(n.type==='void'){const z=room(n.id)[ax==='x'?'w':'h'];return[z,z]}
+  if(!n.ch)return[hard?HARD:Math.max(HARD,minW(n.id)),Infinity];
+  const r=n.ch.map(c=>range(c,ax,hard));
+  if(n.dir===ax){const g=gaps(n.ch);return[sum(r.map(a=>a[0]))+g,sum(r.map(a=>a[1]))+g]}
+  return[Math.max(...r.map(a=>a[0])),Math.min(...r.map(a=>a[1]))]}
+const rigid=(n,ax)=>{const r=range(n,ax,true);return r[1]-r[0]<.001};
+/* Share length L between the pieces: in proportion, keeping minimums while possible. */
+function share(ch,ax,L){
+  const s=ch.map(c=>S.n[c.id].s),h=ch.map(c=>range(c,ax,true)),lo=ch.map((c,i)=>clamp(Math.min(range(c,ax,false)[0],s[i]),h[i][0],h[i][1]));
+  const tight=sum(lo)>L+1e-9, at=k=>ch.map((c,i)=>tight?clamp(k*lo[i],h[i][0],lo[i]):clamp(k*s[i],lo[i],h[i][1]));
+  let a=0,b=200;for(let i=0;i<70;i++){const k=(a+b)/2;sum(at(k))<L?a=k:b=k}
+  at(b).forEach((v,i)=>S.n[ch[i].id].s=v)}
+function place(n,x,y,w,h){
+  if(n.type==='void'){const v=room(n.id);if(Math.max(Math.abs(v.x-x),Math.abs(v.y-y),Math.abs(v.w-w),Math.abs(v.h-h))>.01)misfit=true;return}
+  if(!n.ch){if(Math.min(w,h)<HARD-.01)misfit=true;R[n.id]={x,y,w,h};return}
+  const X=n.dir==='x',L=(X?w:h)-gaps(n.ch);
+  const js=n.ch.map((k,i)=>k.v?i:-1).filter(i=>i>=0),vl=k=>k.type==='void'?room(k.id):k.ch?k.ch.map(vl).find(Boolean)||null:null;
+  if(!js.length){if(Math.abs(sum(n.ch.map(c=>S.n[c.id].s))-L)>1e-6)share(n.ch,n.dir,L)}
+  /* the pieces between notches share what is left between them */
+  else{let prev=-1,pos=X?x:y;for(const j of[...js,n.ch.length]){const v=j<n.ch.length?vl(n.ch[j]):null,lo=v?(X?v.x:v.y):(X?x+w:y+h),l=n.ch.slice(prev+1,j),z=lo-pos-gaps(n.ch.slice(Math.max(prev,0),j<n.ch.length?j+1:undefined));
+      if(l.length){if(z<HARD*l.length)misfit=true;if(Math.abs(sum(l.map(c=>S.n[c.id].s))-z)>1e-6)share(l,n.dir,z)}else if(Math.abs(z)>.01)misfit=true;
+      if(v){S.n[n.ch[j].id].s=X?v.w:v.h;pos=X?v.x+v.w:v.y+v.h}prev=j}}
+  let o=X?x:y;
+  n.ch.forEach((c,i)=>{const s=S.n[c.id].s;X?place(c,o,y,s,h):place(c,x,o,w,s);o+=s;
+    if(i<n.ch.length-1){const z=gapAt(n.ch,i);if(c.type!=='void'&&n.ch[i+1].type!=='void')P.push({id:n.id+i,n,i,ax:n.dir,x:X?o:x,y:X?y:o,w:X?z:w,h:X?h:z});o+=z}})}
+let misfit=false;
+/* Clear rectangles that make up the apartment, and the same with their walls around them. */
+const inkOf=(q,Z)=>{const t=k=>Z.t[Z.w[k]],e=1e-4,[a,b,c,d]=Z.c,l=Math.abs(q.x-a-t('W'))<e?t('W'):Z.t.p,u=Math.abs(q.y-b-t('N'))<e?t('N'):Z.t.p,R1=Math.abs(q.x+q.w-c+t('E'))<e?t('E'):Z.t.p,D=Math.abs(q.y+q.h-d+t('S'))<e?t('S'):Z.t.p;return{x:q.x-l,y:q.y-u,w:q.w+l+R1,h:q.h+u+D}};
+/* how far the apartment runs along one side of its outline */
+const span=k=>{const v=k==='W'||k==='E',[a,b,c,d]=S.c,l=S.reg.map(q=>inkOf(q,S)).filter(q=>Math.abs({W:q.x-a,E:q.x+q.w-c,N:q.y-b,S:q.y+q.h-d}[k])<1e-4);return[Math.min(...l.map(q=>v?q.y:q.x)),Math.max(...l.map(q=>v?q.y+q.h:q.x+q.w))]};
+function solve(){build();if(!S.L)S.L=oldLocks();R={};P=[];misfit=false;const[a,b,c,d]=S.c;place(root,a+th('W'),b+th('N'),c-a-ths('x'),d-b-ths('y'));
+  for(const[k,ext]of[['W',0],['E',2],['N',1],['S',3]]){const[u,v]=span(k),t=th(k);P.push(k==='W'||k==='E'?{id:k,ext,ax:'x',x:k==='W'?a:c-t,y:u,w:t,h:v-u}:{id:k,ext,ax:'y',x:u,y:k==='N'?b:d-t,w:v-u,h:t})}}
+const WN={W:'West wall',E:'East wall',N:'North wall',S:'South wall'},wn=id=>WN[id]||'Interior wall';
+
+/* The outline belongs to the whole floor, so it cannot change from inside an apartment. */
+function setTotal(ax,v,side){
+  const i=ax==='x'?0:1,rg=range(root,ax,true),t=clamp(v,Math.max(rg[0]+ths(ax),2.4),Math.min(rg[1]+ths(ax),MAX));
+  if(Math.abs(t-v)>.004)note=rg[1]-rg[0]<.001?'Cannot move: every size in that direction is locked.':`Limit: ${f(t)} m. The rooms cannot adjust any further.`;
+  if(t>=MAX&&v>MAX)note=`Prototype limit: ${MAX} m.`;
+  side===i?S.c[i]=S.c[i+2]-t:S.c[i+2]=S.c[i]+t;soloFrame()}
+function settle(){soloFrame();build();['x','y'].forEach((ax,i)=>{const rg=range(root,ax,true),L=S.c[i+2]-S.c[i]-ths(ax),v=clamp(L,rg[0],rg[1]);
+  if(Math.abs(v-L)>1e-6){S.c[i+2]+=v-L;note='The outline was adjusted, because the locked or minimum sizes could not absorb the new thickness.'}});soloFrame();solve()}
+function applyRules(){for(const n of rooms){const r=R[n.id],q=Math.max(...rules().map(k=>k[1](n.id).w));if(Math.min(r.w,r.h)<q-.004)setDim(n,r.w<r.h?'x':'y',q)}note=''}
+function moveWall(w,d){
+  note='';
+  if(w.ext!=null){const i=w.ax==='x'?0:1,L=S.c[i+2]-S.c[i],v=Math.round((L+(w.ext>1?d:-d))/STEP)*STEP;setTotal(w.ax,v,w.ext);solve();return}
+  const ch=w.n.ch,ax=w.ax;let a=w.i,b=w.i+1;
+  while(a>=0&&!ch[a].v&&rigid(ch[a],ax))a--;while(b<ch.length&&!ch[b].v&&rigid(ch[b],ax))b++;
+  if(a<0||b>=ch.length||ch[a].v||ch[b].v){note=S.v.length?'Cannot move: the sizes on one side are locked, or it lines up with the corner of the core.':'Cannot move: the sizes on one side are locked.';solve();return}
+  const A=S.n[ch[a].id],B=S.n[ch[b].id],ra=range(ch[a],ax,true),rb=range(ch[b],ax,true);
+  d=Math.round((A.s+d)/STEP)*STEP-A.s;
+  d=clamp(d,Math.max(ra[0]-A.s,B.s-rb[1]),Math.min(ra[1]-A.s,B.s-rb[0]));
+  A.s+=d;B.s-=d;solve()}
+/* Which piece governs a room's width or depth. */
+const gov=(n,ax)=>{while(n.p&&n.p.dir!==ax)n=n.p;return n.p?n:null};
+/* Give one piece the length v. Its neighbours absorb it; if they are locked, the group around them grows or shrinks instead. */
+function setPiece(g,ax,v){
+  const row=mates(g),o=row.filter(c=>c!==g),lim=()=>{const L=sum(row.map(c=>S.n[c.id].s)),ro=o.map(c=>range(c,ax,true)),own=range(g,ax,true,true);
+    return{L,lo:Math.max(own[0],L-sum(ro.map(r=>r[1]))),hi:Math.min(own[1],L-sum(ro.map(r=>r[0])))}};
+  let m=lim();const up=gov(g.p,ax),out=v<m.lo-.004||v>m.hi+.004;
+  if(out&&up&&!g.p.v){const edge=clamp(v,m.lo,m.hi),all=m.L+gaps(g.p.ch);setPiece(up,ax,all+v-edge);solve();m=lim()}
+  const t=clamp(v,m.lo,m.hi);S.n[g.id].s=t;share(o,ax,m.L-t);return t}
+function setDim(n,ax,v){
+  note='';const g=gov(n,ax);
+  if(!g){setTotal(ax,v+ths(ax),-1);solve();return}
+  const t=setPiece(g,ax,v);
+  if(Math.abs(t-v)>.004)note=`Set to ${f(t)} m: the other rooms cannot absorb more. Unlock a size, or change the outline.`;
+  solve()}
+
+function issues(){const out=[];for(const n of rooms){const r=R[n.id],[a,w]=S.m[n.id],s=Math.min(r.w,r.h);
+  if(r.w*r.h<a-.005)out.push([n.id,`${n.name}: ${f(r.w*r.h,1)} m², minimum ${f(a,1)} m²`]);
+  if(s<w-.004)out.push([n.id,`${n.name}: width ${f(s)} m, minimum ${f(w)} m`]);
+  for(const[t,set]of rules()){const q=set(n.id);
+    if(q.a&&r.w*r.h<q.a-.005)out.push([n.id,`${n.name}: ${f(r.w*r.h,1)} m², ${t} needs ${f(q.a,1)} m²`]);
+    if(s<q.w-.004)out.push([n.id,`${n.name}: width ${f(s)} m, ${t} needs ${f(q.w)} m`]);
+    else if(q.fig&&!q.fig.some(g=>fits(r,g)))out.push([n.id,`${n.name}: ${f(r.w)} × ${f(r.h)} m, ${t} needs ${q.fig.map(g=>f(g[0])+' × '+f(g[1])).join(' or ')} m`])}}return out}
+
+/* Locked sizes. S.L says which side of which room is locked in this plan: {bath:{x:1}}. */
+function oldLocks(){const L={};for(const n of Object.values(nodes))if(n.p&&S.n[n.id]?.k){const own=n.ch?rooms.filter(k=>gov(k,n.p.dir)===n):[n],t=own.find(k=>k.type==='hall')||own[0];if(t)(L[t.id]??={})[n.p.dir]=1;else S.n[n.id].k=0}return L}
+const locks=()=>S.r.flatMap(q=>['x','y'].filter(ax=>S.L?.[q.id]?.[ax]&&R[q.id]).map(ax=>{const z=R[q.id],v=ax==='x'?z.w:z.h,o=ax==='x'?z.h:z.w;return{id:q.id,ax,v,kind:v>o+.004?'l':'w'}}));
+function setLock(id,ax,on){const g=gov(nodes[id],ax);if(!g)return;const L=copy(S.L);
+  if(on)(L[id]??={})[ax]=1;else for(const n of rooms)if(L[n.id]&&gov(n,ax)===g)delete L[n.id][ax];S.L=L;S.n[g.id].k=on?1:0}
+/* after the plan is rearranged: keep each lock on whichever side still has its size, drop it if neither does */
+function relock(old){S.L={};for(const n of Object.values(S.n))n.k=0;for(const q of old){const z=R[q.id];if(!z||!nodes[q.id])continue;const d={x:Math.abs(z.w-q.v),y:Math.abs(z.h-q.v)},ax=d.x<=d.y?'x':'y',other=ax==='x'?'y':'x',use=S.L[q.id]?.[ax]&&d[other]<.01?other:ax;if(d[use]<.01&&!S.L[q.id]?.[use])setLock(q.id,use,true)}}
+/* The longest wall that room r shares with room p, seen from r. */
+function link(r,p){const e=1e-4,o=[],X0=Math.max(r.x,p.x),X1=Math.min(r.x+r.w,p.x+p.w),Y0=Math.max(r.y,p.y),Y1=Math.min(r.y+r.h,p.y+p.h),near=v=>Math.abs(v)<e?0:Math.abs(v-S.t.i)<e?S.t.i:null;
+  const go=(ax,a,b,face,d,v)=>{const t=near(v);if(t!=null)o.push({ax,a,b,face,d,t})};
+  if(X1-X0>.05){go('x',X0,X1,r.y+r.h,-1,p.y-r.y-r.h);go('x',X0,X1,r.y,1,r.y-p.y-p.h)}
+  if(Y1-Y0>.05){go('y',Y0,Y1,r.x+r.w,-1,p.x-r.x-r.w);go('y',Y0,Y1,r.x,1,r.x-p.x-p.w)}
+  return o[0]}
+/* The strip between two rooms, as a rectangle; zero thick where a separation has no wall at all. */
+const strip=k=>{const q=k.d>0?k.face-k.t:k.face;return k.ax==='x'?{x:k.a,y:q,w:k.b-k.a,h:k.t,ax:'y'}:{x:q,y:k.a,w:k.t,h:k.b-k.a,ax:'x'}};
+const pairs=()=>rooms.flatMap((u,i)=>rooms.slice(i+1).map(v=>({a:u.id,b:v.id,k:link(R[u.id],R[v.id])}))).filter(q=>q.k&&q.k.b-q.k.a>.3);
+function toggleSep(a,b){const on=sepd(a,b);S.sep=on?S.sep.filter(q=>!(q.includes(a)&&q.includes(b))):[...(S.sep||[]),[a,b]];settle()}
+/* Which rooms may be entered from which. Corridors and the entrance hall lead anywhere. */
+const LEADS={lk:['hall','kit','din','sto','stu'],liv:['hall','kit','din','stu','lk'],din:['kit','liv','lk'],kit:['din','sto'],bed1:['bath','sto']};
+function access(Q,types){const ids=Object.keys(Q),E=entryId(),noHall=!ids.some(i=>isHall(types[i])),baths=ids.filter(i=>types[i]==='bath').length,via={},seen=[E];
+  const OPEN={mixed:['bed','bed1','stu','sto','din','kit'],open:['bed','bed1','stu','sto','din','kit','bath','wc']}[S.circ]||[],liv=t=>t==='lk'||t==='liv',may=(p,c)=>isHall(types[p])||sepd(p,c)||noHall&&liv(types[p])||liv(types[p])&&OPEN.includes(types[c])||(LEADS[types[p]]||[]).includes(types[c])&&(types[c]!=='bath'||baths>1);
+  const step=(ok,to=()=>true)=>{for(const p of seen)if(ok(p))for(const c of ids)if(!seen.includes(c)&&to(c)&&may(p,c)){const k=link(Q[c],Q[p]);if(k&&k.b-k.a>=.9){via[c]={p,k};seen.push(c);return true}}return false};
+  /* corridors are found first, then rooms open off a corridor before the entrance hall, and off other rooms last */
+  for(;;){if(step(p=>isHall(types[p]),c=>isHall(types[c])))continue;if(step(p=>types[p]==='hall'))continue;if(step(p=>isHall(types[p])))continue;if(!step(()=>true))break}
+  return{via,lost:ids.filter(i=>!seen.includes(i))}}
+const typesOf=()=>Object.fromEntries(S.r.map(q=>[q.id,q.type]));
+/* Where a room meets the landing: S.ent lists the stretches of wall shared with it. v = vertical wall, at = its face, d = side the landing is on. */
+const doorAt=q=>{let best=null;for(const z of S.ent){const e=z.v?(z.d>0?q.x+q.w:q.x):(z.d>0?q.y+q.h:q.y);if(Math.abs(e-z.at)>.006)continue;const a=Math.max(z.a,z.v?q.y:q.x),b=Math.min(z.b,z.v?q.y+q.h:q.x+q.w);if(b-a>.94&&(!best||b-a>best.b-best.a))best={...z,a,b}}return best};
+const doorOk=q=>!!doorAt(q);
+let V={via:{},lost:[]};
+/* Length of facade a room touches. */
+function daylight(r){const[x0,y0,x1,y1]=S.c,e=1e-4,o={N:Math.abs(r.y-y0-th('N'))<e&&r.w,S:Math.abs(r.y+r.h-y1+th('S'))<e&&r.w,W:Math.abs(r.x-x0-th('W'))<e&&r.h,E:Math.abs(r.x+r.w-x1+th('E'))<e&&r.h};
+  return Object.keys(o).filter(k=>o[k]&&S.w[k]==='f').map(k=>o[k])}
+
+/* Windows. S.win is null while every room has its standard window; the first edit turns it into a list.
+   Each belongs to a room and a side: o = distance from the start of the room (null = centred), w = width (null = standard). */
+const PIER=.1,WMIN=.3;
+const segs=k=>{const v=k==='W'||k==='E',[x0,y0,x1,y1]=S.c,e=1e-4;if(S.w[k]!=='f')return[];
+  return rooms.filter(n=>{const q=R[n.id];return !(n.id===entryId()&&S.ent.some(z=>(z.v?(z.d>0?'E':'W'):(z.d>0?'S':'N'))===k))&&Math.abs({N:q.y-y0-th('N'),S:y1-th('S')-q.y-q.h,W:q.x-x0-th('W'),E:x1-th('E')-q.x-q.w}[k])<e})
+    .map(n=>{const q=R[n.id];return{r:n.id,a:v?q.y:q.x,b:v?q.y+q.h:q.x+q.w}}).sort((u,z)=>u.a-z.a)};
+const autoWin=k=>segs(k).filter(q=>TYPES[room(q.r).type].win).map(q=>({i:'v'+k+q.r,r:q.r,k,o:null,w:null}));
+const winSrc=()=>S.win||[...'NSWE'].flatMap(autoWin);
+function winsOn(k){const src=winSrc(),out=[];
+  for(const q of segs(k)){const L=q.b-q.a,std=Math.round(Math.min(L*.6,TYPES[room(q.r).type].win||1.2)/STEP)*STEP;
+    let l=src.filter(z=>z.k===k&&z.r===q.r).map(z=>{const w=Math.min(z.w??std,L-2*PIER);return{...z,w,p:z.o==null?q.a+(L-w)/2:q.a+z.o,a:q.a,b:q.b}}).sort((u,z)=>u.p-z.p);
+    const fit=L-PIER*(l.length+1),t=sum(l.map(z=>z.w));if(t>fit)l.forEach(z=>z.w*=Math.max(fit,.01)/t);
+    let e=q.a+PIER;for(const z of l){z.p=Math.max(z.p,e);e=z.p+z.w+PIER}
+    e=q.b-PIER;for(const z of [...l].reverse()){z.p=Math.min(z.p,e-z.w);e=z.p-PIER}
+    out.push(...l)}
+  return out}
+const allWins=()=>[...'NSWE'].flatMap(winsOn), start=k=>span(k)[0], finish=k=>span(k)[1];
+const winRect=z=>{const t=th(z.k),v=z.k==='W'||z.k==='E',q={N:S.c[1],S:S.c[3]-t,W:S.c[0],E:S.c[2]-t}[z.k];return v?{x:q,y:z.p,w:t,h:z.w,ax:'x',ext:1}:{x:z.p,y:q,w:z.w,h:t,ax:'y',ext:1}};
+/* Move or resize one window; it stays inside its room and off its neighbours. */
+function setWin(id,p,w,quiet){const l=allWins(),z=l.find(q=>q.i===id);if(!z)return;const mates=l.filter(q=>q.k===z.k&&q.r===z.r),i=mates.indexOf(z);
+  const lo=(i?mates[i-1].p+mates[i-1].w:z.a)+PIER,hi=(mates[i+1]?mates[i+1].p:z.b)-PIER,W=clamp(w,WMIN,hi-lo),q=clamp(p,lo,hi-W);
+  if(!quiet&&(Math.abs(W-w)>.004||Math.abs(q-p)>.004))note=Math.abs(W-w)>.004?`Window set to ${f(W)} m wide: that is the ${W<w?'most':'least'} allowed here.`:'Moved as far as possible: a window stays inside its room, 10 cm from walls and other windows.';
+  S.win=winSrc().map(q0=>({...q0})).map(q0=>q0.i===id?{...q0,o:q-z.a,w:W}:q0)}
+function planWin(k,pos){if(S.w[k]!=='f')return{no:WN[k]+' is a party wall, so it has no windows.'};
+  const l=winsOn(k),gaps=segs(k).flatMap(q=>{const m=l.filter(z=>z.r===q.r),e=[q.a,...m.flatMap(z=>[z.p,z.p+z.w]),q.b],o=[];for(let i=0;i<e.length;i+=2)o.push({r:q.r,s:q.a,a:e[i]+PIER,b:e[i+1]-PIER});return o}).filter(g=>g.b-g.a>=.4);
+  if(!gaps.length)return{no:'No free space for another window on this wall. Make one narrower first.'};
+  const g=pos==null?gaps.reduce((u,z)=>z.b-z.a>u.b-u.a+1e-6?z:u):gaps.reduce((u,z)=>{const d=q=>Math.max(q.a-pos,pos-q.b,0);return d(z)<d(u)?z:u});
+  const w=Math.min(1.2,g.b-g.a),raw=(pos??(g.a+g.b)/2)-w/2,p=clamp(start(k)+Math.round((raw-start(k))/STEP)*STEP,g.a,g.b-w);return{r:g.r,k,o:p-g.s,p,w}}
+function addWin(k,pos){note='';const z=planWin(k,pos);if(z.no){note=z.no;return false}
+  const src=winSrc(),i='v'+(Math.max(0,...src.map(z=>+z.i.slice(1)||0))+1);S.win=[...src,{i,r:z.r,k,o:z.o,w:z.w}];sel=i;return true}
+const delWin=id=>{S.win=winSrc().filter(z=>z.i!==id);sel=null};
+const dark=()=>{const l=allWins();return rooms.filter(n=>TYPES[n.type].day&&!l.some(z=>z.r===n.id)&&!rooms.some(q=>sepd(n.id,q.id)&&l.some(z=>z.r===q.id)&&link(R[n.id],R[q.id]))).map(n=>[n.id,n.name+': no window'])};
+const problems=()=>[...issues(),...dark(),...V.lost.map(i=>[i,nodes[i].name+': no way in']),...(doorOk(R[entryId()])?[]:[[entryId(),'Front door: '+nodes[entryId()].name+' does not reach the front door']]),...(misfit?[['','The layout does not follow the outline']]:[])];
+
+/* Layout search. Up to five rooms: every way of cutting the rectangle, in every order. More rooms: start from
+   sensible plans and mutate them, keeping changes that improve the plan. */
+let SPECS={};
+function specs(ids){const key=ids.join();if(SPECS[key])return SPECS[key];const all=[];
+  const cuts=(l,dir)=>{if(l.length===1)return[l[0]];const out=[],other=dir==='x'?'y':'x';
+    const go=(i,acc)=>{if(i===l.length){if(acc.length>1)out.push([dir,...acc]);return}
+      for(let j=i+1;j<=l.length;j++){if(i===0&&j===l.length)continue;for(const q of cuts(l.slice(i,j),other))go(j,[...acc,q])}};go(0,[]);return out};
+  const perm=l=>l.length<2?[l]:l.flatMap((x,i)=>perm([...l.slice(0,i),...l.slice(i+1)]).map(q=>[x,...q]));
+  for(const l of perm(ids))for(const d of'xy')all.push(...cuts(l,d));SPECS={[key]:all};return all}
+const isG=Array.isArray, norm=q=>{if(!isG(q))return q;const c=q.slice(1).filter(k=>k!=null).map(norm).filter(k=>k!=null).flatMap(k=>isG(k)&&k[0]===q[0]?k.slice(1):[k]);return c.length>1?[q[0],...c]:c[0]};
+const drop=(q,id)=>isG(q)?[q[0],...q.slice(1).map(k=>drop(k,id))]:q===id?null:q;
+/* Lengths for one cut: in proportion to s, never under lo, fixed pieces first. */
+function fill(s,lo,fx,L){const n=s.length,v=fx.map((f,i)=>f||0);let rest=L-sum(v),act=[...Array(n).keys()].filter(i=>!fx[i]);
+  if(sum(act.map(i=>lo[i]))>rest+1e-9||!act.length&&Math.abs(rest)>1e-6)return null;
+  for(;;){const t=sum(act.map(i=>s[i])),low=act.filter(i=>s[i]/t*rest<lo[i]-1e-9);if(!low.length){for(const i of act)v[i]=s[i]/t*rest;return v}
+    for(const i of low){v[i]=lo[i];rest-=lo[i]}act=act.filter(i=>!low.includes(i));if(!act.length)return v}}
+/* What the search needs to know about each room, worked out once. */
+function brief(){const ids=S.r.map(q=>q.id),I={},rl=rules(),U=(S.c[2]-S.c[0]-ths('x'))*(S.c[3]-S.c[1]-ths('y'))-sum(S.v.map(q=>q.w*q.h)),E=entryId();let halls=0,small=0,share=0;
+  for(const q of S.r){const t=TYPES[q.type],rs=rl.map(k=>k[1](q.id)),i=I[q.id]={type:q.type,w:minW(q.id),a:Math.max(S.m[q.id][0],...rs.map(k=>k.a||0)),figs:rs.map(k=>k.fig).filter(Boolean),day:t.day,hall:corridor(q)&&!(S.v.length&&q.type==='ent'),fixed:!!t.fixed&&!(corridor(q)&&!(S.v.length&&q.type==='ent')),big:t.big};
+    if(i.hall){i.pw=Math.max(1,i.w);halls++}else if(i.fixed){i.aim=Math.max(t.fixed,i.a,S.sua&&q.id===first('bath')?5.2:0);small+=i.aim}else share+=t.big}
+  const pins=[];for(const q of locks()){const i=I[q.id];if(i.hall&&q.kind==='w'){i.pw=q.v;continue}let t=pins.find(z=>z.id===q.id);if(!t)pins.push(t={id:q.id});if(t[q.kind]!=null)t.l=q.v;else t[q.kind]=q.v}
+  const rest=Math.max(U*.94-small-halls*(4+S.r.length*.4),5);for(const i of Object.values(I))if(i.big)i.aim=Math.max(rest*i.big/share,i.a);
+  for(const t of pins)if(t.l&&t.w)I[t.id].aim=t.l*t.w;
+  return{ids,I,E,pins,types:typesOf(),key:layKey()}}
+/* Size one arrangement and judge it. quick = give up as soon as a room cannot be reached. */
+function judge(spec,B,turns,quick){const I=B.I,all=[],[a,b,c,d]=S.c,t=S.t.i;let Q;
+  const mk=(q,p)=>{const n=isG(q)?{dir:q[0],p}:I[q]?{id:q,i:I[q],p}:{id:q,v:room(q),p};all.push(n);if(n.dir)n.ch=q.slice(1).map(k=>mk(k,n));n.hv=!!n.v||!!n.ch?.some(k=>k.hv);n.vis=n.ch?n.ch.map((k,i)=>k.hv?i:-1).filter(i=>i>=0):[];return n},top=mk(spec,null);
+  /* a corridor and the entrance hall in one line share one width */
+  for(const n of all)if(n.ch){n.gaps=n.ch.slice(1).map((k,i)=>gapAt(n.ch,i));n.gap=sum(n.gaps);n.line=n.p&&n.ch.every(k=>k.i&&isHall(k.i.type));if(n.line)n.wide=Math.max(1,...n.ch.map(k=>k.i.hall?k.i.pw:k.i.w))}
+  /* sizes dictated by the notch in the outline */
+  const stiff=(n,ax)=>{if(n.v)return n.v[ax==='x'?'w':'h'];if(!n.ch)return null;const l=n.ch.map(k=>stiff(k,ax));return n.dir===ax?(l.every(z=>z!=null)?sum(l)+n.gap:null):l.find(z=>z!=null)??null};
+  const lo=(n,ax,low)=>n.v?n.v[ax==='x'?'w':'h']:!n.ch?(n.i.hall?n.i.pw:low?Math.min(1.4,n.i.w):n.i.w):n.dir===ax?sum(n.ch.map(k=>lo(k,ax,low)))+n.gap:n.line?n.wide:Math.max(...n.ch.map(k=>lo(k,ax,low)));
+  const goal=n=>n.line||n.v?0:n.ch?sum(n.ch.map(goal)):n.i.hall?0:n.i.aim,real=n=>n.v?0:n.ch?sum(n.ch.map(real)):n.i.hall?0:Q[n.id].w*Q[n.id].h;
+  const put=(n,x,y,w,h,snap)=>{if(n.v)return Math.max(Math.abs(n.v.x-x),Math.abs(n.v.y-y),Math.abs(n.v.w-w),Math.abs(n.v.h-h))<.008;if(!n.ch){Q[n.id]={x,y,w,h};return true}
+    const H=n.dir==='x',L=(H?w:h)-n.gap,vk=k=>k.v||(k.ch?k.ch.map(vk).find(Boolean):null),cut=!n.vis.length?[[0,n.ch.length,L]]:(()=>{const o=[];let prev=-1,pos=H?x:y;for(const j of[...n.vis,n.ch.length]){const v=j<n.ch.length?vk(n.ch[j]):null,lo=v?(H?v.x:v.y):(H?x+w:y+h);o.push([prev+1,j,lo-pos-sum(n.gaps.slice(Math.max(prev,0),j<n.ch.length?j:undefined))]);if(v){o.push([j,j+1,n.fx[j]]);pos=H?v.x+v.w:v.y+v.h}prev=j}return o})();
+    const go1=q=>{const out=[];for(const[a,b,z]of cut){if(a===b){if(Math.abs(z)>.008)return null;continue}if(z<=0)return null;const l=n.ch.slice(a,b),v=fill(l.map(k=>k.s),l.map(k=>k[q]),n.fx.slice(a,b),z);if(!v)return null;out.push(...v)}return out},tight=go1('lo'),v=tight||(quick?null:go1('low'));if(!v)return false;
+    if(snap)for(const[a,b,Z]of cut){const m=v.reduce((q,z,i)=>i>=a&&i<b&&!n.fx[i]&&(q<0||z>v[q])?i:q,-1);if(m>=0){v.forEach((z,i)=>{if(i>=a&&i<b&&i!==m&&!n.fx[i])v[i]=Math.max(tight?n.ch[i].lo:n.ch[i].low,Math.round(z/STEP)*STEP)});v[m]=0;v[m]=Z-sum(v.slice(a,b))}}
+    /* an entrance hall between two corridors slides along to meet the landing */
+    if(n.line&&n.ch.length===3&&n.ch[1].i.type==='ent'){const z=S.ent.filter(q=>!q.v===H).sort((p,q)=>q.b-q.a-p.b+p.a)[0];if(z){const two=v[0]+v[2],q=clamp((z.a+z.b)/2-(H?x:y)-n.gaps[0]-v[1]/2,Math.min(1,two/2),Math.max(two-1,two/2));v[0]=q;v[2]=two-q}}
+    let o=H?x:y;return n.ch.every((k,i)=>{const z=v[i];if(snap)k.s=z;const ok=H?put(k,o,y,z,h,snap):put(k,x,o,w,z,snap);o+=z+(n.gaps[i]||0);return ok})};
+  for(const n of all){if(n.p){n.lo=lo(n,n.p.dir);n.low=lo(n,n.p.dir,true);n.goal=goal(n);n.s=Math.max(n.goal,.1)}if(n.ch)n.fx=n.ch.map(k=>stiff(k,n.dir)??(k.line?k.wide:n.line?(k.i.type==='ent'?Math.max(1.8,k.i.w):0):k.i?.hall?k.i.pw:0))}
+  const go=snap=>{Q={};return put(top,a+th('W'),b+th('N'),c-a-ths('x'),d-b-ths('y'),snap)};
+  /* fix the locked sides: along whichever axis suits the room's position best */
+  const pin=()=>{for(const t of B.pins){const n=all.find(k=>k.id===t.id),q=Q[t.id],off=(u,v)=>(u?Math.abs(q.w-u):0)+(v?Math.abs(q.h-v):0),[x,y]=off(t.l,t.w)<=off(t.w,t.l)?[t.l,t.w]:[t.w,t.l];
+      for(const[ax,v]of[['x',x],['y',y]]){if(!v)continue;let k=n;while(k.p&&k.p.dir!==ax)k=k.p;
+        if(!k.p){if(Math.abs((ax==='x'?q.w:q.h)-v)>.006)return false;continue}if(k.fix!=null&&Math.abs(k.fix-v)>.006)return false;const z=stiff(k,ax);if(z!=null&&Math.abs(z-v)>.006)return false;k.fix=v}}
+    for(const n of all)if(n.ch)n.fx=n.fx.map((z,i)=>n.ch[i].fix??z);return true};
+  if(!go())return null;if(quick&&(!doorOk(Q[B.E])||access(Q,B.types).lost.length))return null;
+  if(B.pins.length&&(!pin()||!go()))return null;
+  for(let i=0;i<turns;i++){for(const n of all)if(n.p&&n.goal)n.s*=(n.goal/Math.max(real(n),.1))**.6;if(!go())return null}
+  if(!go(true))return null;
+  const A=access(Q,B.types),hard=A.lost.length+(doorOk(Q[B.E])?0:1);let bad=0,short=0,dark=0,gloom=0,score=0,odd=0;
+  for(const id of B.ids){const q=Q[id],i=I[id],w=Math.min(q.w,q.h),l=Math.max(q.w,q.h),ar=q.w*q.h;
+    if(w<i.w-.004){bad++;short+=1-w/i.w}if(i.a&&ar<i.a-.005){bad++;short+=1-ar/i.a}for(const g of i.figs)if(!g.some(z=>fits(q,z))){bad++;short+=.1}
+    if(i.hall){score+=ar/6;continue}
+    if(i.day&&!(Math.max(0,...daylight(q))>=1.1)&&!B.ids.some(v=>sepd(id,v)&&Math.max(0,...daylight(Q[v]))>=1.1&&link(q,Q[v]))){dark++;gloom+=i.type==='kit'||i.type==='din'?1.5:3}
+    const asp=l/w,lim=i.fixed?3.4:i.type==='lk'?3.2:2.8;if(asp>lim)odd++;score+=Math.max(0,asp-1.4)*(i.fixed?.4:.6)+Math.abs(ar/i.aim-1)*(i.fixed?.5:1)}
+  const near=(u,v)=>u&&v&&!!link(Q[u],Q[v]),of=(...k)=>B.ids.filter(i=>k.includes(I[i].type)),wet=of('bath','wc','kit','lk');
+  for(const u of of('bath','wc'))if(wet.some(v=>v!==u&&near(u,v)))score-=.3;
+  for(const u of of('kit'))for(const v of of('din','liv'))if(near(u,v))score-=.35;
+  for(const u of of('din'))for(const v of of('liv'))if(near(u,v))score-=.25;
+  for(const u of of('lk','liv'))if(daylight(Q[u]).length>1)score-=.25;
+  for(const[u,v]of S.sep||[])if(I[u]&&I[v]&&!near(u,v))score+=1.5;
+  const baths=of('bath');if(baths.length&&baths.every(i=>A.via[i]&&I[A.via[i].p].type==='bed1'))score+=3;
+  let gi=0;const n={};for(const k of all){const id=k.id||'g'+gi++;if(k.p)n[id]={s:k.s}}
+  const G=B.ids.length>5?3:4,sig=B.ids.map(i=>I[i].type+Math.round((Q[i].x+Q[i].w/2-a)/(c-a)*G)+Math.round((Q[i].y+Q[i].h/2-b)/(d-b)*G)).sort().join('|');
+  return{g:spec,n,sig,hard,good:!bad&&!dark,fair:!odd,cost:hard*6+gloom+bad*.5+short*8+score}}
+/* A sensible first plan: rooms in rows either side of the corridor, living space at one end or in a row. */
+function seed(B){const rnd=n=>Math.floor(Math.random()*n),mix=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=rnd(i+1);[l[i],l[j]]=[l[j],l[i]]}return l};
+  let o=mix(B.ids.filter(i=>i!==B.E)),big=o.find(i=>['lk','liv'].includes(B.I[i].type)),end=[];
+  if(big&&Math.random()<.6){o=o.filter(i=>i!==big);end=[big];if(Math.random()<.4){const k=o.find(i=>['kit','din'].includes(B.I[i].type));if(k){o=o.filter(i=>i!==k);end.push(k)}}}
+  const cells=[];while(o.length){const q=o.pop();if(B.I[q].type==='hall'){cells.push(q);continue}const k=o.findIndex(i=>B.I[i].fixed);if(B.I[q].fixed&&k>=0&&Math.random()<.5)cells.push(['y',q,...o.splice(k,1)]);else cells.push(q)}
+  const h=Math.round(cells.length/2+(Math.random()-.5)*1.6),up=cells.slice(0,h),down=cells.slice(h),way=B.ids.find(i=>B.I[i].type==='hall'&&i!==B.E);let core;
+  /* with a separate corridor, the entrance hall sits at the front door end of it */
+  if(way){up.splice(0,up.length,...up.filter(i=>i!==way));down.splice(0,down.length,...down.filter(i=>i!==way));
+    const u=Math.random();core=u<.45?['y',['x',...up],['x',way,B.E],['x',...down]]:u<.65?['y',['x',...up,B.E],way,['x',...down]]:u<.82?['y',['x',...up],way,['x',...down,B.E]]:['x',['y',['x',...up.slice(1)],way,['x',...down.slice(1)]],['y',up[0],B.E,down[0]]]}
+  else core=['y',['x',...up],B.E,['x',...down]];
+  return norm(end.length?['x',['y',...mix(end)],core]:core)}
+const turn=(g,fx,fy,tr)=>{if(!isG(g))return g;const d=tr?(g[0]==='x'?'y':'x'):g[0],c=g.slice(1).map(q=>turn(q,fx,fy,tr));return[d,...((d==='x'?fx:fy)?c.reverse():c)]};
+/* First plan for the real outline: turned so the entrance hall meets the landing or, with a notch, rooms shared out over the parts around it. */
+/* A corridor along the core with the entrance hall in it, and rooms on both sides reaching it. */
+function spine(B,_,v,coin){const on=S.ent.filter(z=>z.v?Math.abs((z.d>0?v.x-S.t.i:v.x+v.w+S.t.i)-z.at)<.01:Math.abs((z.d>0?v.y-S.t.i:v.y+v.h+S.t.i)-z.at)<.01);if(!on.length)return null;
+  const z=on[Math.floor(Math.random()*on.length)],way=B.ids.filter(k=>B.I[k].type==='hall'),D=z.v?'y':'x',C=z.v?'x':'y',i=S.t.i,x0=S.c[0]+th('W'),y0=S.c[1]+th('N'),x1=S.c[2]-th('E'),y1=S.c[3]-th('S');
+  const line=way.length>1?[way[0],B.E,...way.slice(1)]:coin()?[B.E,...way]:[...way,B.E],deep=z.v?v.w:v.h;
+  /* arms before and after the core, and the main part beyond the corridor */
+  const A=(z.v?v.y-i-y0:v.x-i-x0),Z=(z.v?y1-v.y-v.h-i:x1-v.x-v.w-i),M=(z.v?(z.d>0?v.x-i-x0:x1-v.x-v.w-i):(z.d>0?v.y-i-y0:y1-v.y-v.h-i))-1.2,far=z.v?(z.d>0?x1-v.x-v.w:v.x-x0):(z.d>0?y1-v.y-v.h:v.y-y0);if(far>.01)return null;
+  const P=[{n:'a',k:A*deep,l:[]},{n:'z',k:Z*deep,l:[]},{n:'m',k:M*((z.v?y1-y0:x1-x0)),l:[]}].filter(q=>q.k>1),need=k=>B.I[k].aim,rest=B.ids.filter(k=>k!==B.E&&!way.includes(k)).sort((a,b)=>need(b)-need(a)+(Math.random()-.5)*14);
+  for(const id of rest){const e=P.filter(q=>!q.l.length),t=e.length&&coin()?e[Math.floor(Math.random()*e.length)]:P.reduce((a,b)=>b.k>a.k?b:a);t.l.push(id);t.k-=need(id)}
+  for(const q of P)if(!q.l.length){const f=P.reduce((a,b)=>b.l.length>a.l.length?b:a);if(f.l.length<2)return null;q.l.push(f.l.pop())}
+  const row=n=>{const q=P.find(q=>q.n===n);if(!q)return null;const l=q.l;for(let j=l.length-1;j>0;j--){const m=Math.floor(Math.random()*(j+1));[l[j],l[m]]=[l[m],l[j]]}return[D,...l]};
+  const main=[C,[D,...line],row('m')].filter(Boolean),arms=[D,row('a'),v.id,row('z')].filter(Boolean);if(z.d>0)main.splice(1,main.length-1,...main.slice(1).reverse());
+  return norm(z.d>0?[C,main,arms]:[C,arms,main])}
+/* The arm beside the core is all entrance hall and corridor; the rooms open off it. */
+function gallery(B,v,coin){const way=B.ids.filter(k=>B.I[k].type==='hall'),rest=B.ids.filter(k=>k!==B.E&&!way.includes(k)).sort(()=>Math.random()-.5),z=S.ent[Math.floor(Math.random()*S.ent.length)];if(!way.length)return null;
+  const D=z.v?'x':'y',C=z.v?'y':'x',mid=(z.a+z.b)/2,first=mid<(z.v?v.y:v.x),line=[D,...(z.d>0?[...way,B.E]:[B.E,...way])],lead=z.v?v.x-S.c[0]-th('W')>1:v.y-S.c[1]-th('N')>1,tail=z.v?S.c[2]-th('E')-v.x-v.w>1:S.c[3]-th('S')-v.y-v.h>1;
+  const m=lead&&tail?1+Math.floor(Math.random()*(rest.length-1)):lead?rest.length:0,grp=l=>{if(l.length<2)return l;const k=l.findIndex(q=>B.I[q].fixed);if(l.length>2&&k>=0&&coin()){const a=l[k],o=l.filter(q=>q!==a),j=Math.floor(Math.random()*o.length);return o.map((q,n)=>n===j?[C,a,q]:q)}return l};
+  const main=[D,...grp(rest.slice(0,m)),v.id,...grp(rest.slice(m))];return norm(first?[C,line,main]:[C,main,line])}
+function startT(B){const[vl,vr]=S.v,i=S.t.i,x0=S.c[0]+th('W'),y0=S.c[1]+th('N'),x1=S.c[2]-th('E'),y1=S.c[3]-th('S'),coin=()=>Math.random()<.5;
+  const P2=[{k:'bar',w:x1-x0,h:vl.y-i-y0,l:[]},{k:'stem',w:vr.x-i-vl.x-vl.w-i,h:y1-vl.y,l:[]}];P2.forEach(q=>q.left=q.w*q.h);
+  const need=id=>B.I[id].hall?3:B.I[id].aim,put=(q,id)=>{q.l.push(id);q.left-=need(id)},stem=P2[1],door=S.door.k==='S'?stem:P2[0];
+  put(door,B.E);for(const id of B.ids.filter(k=>k!==B.E).sort((a,b)=>need(b)-need(a)+(Math.random()-.5)*10))put(P2.reduce((a,b)=>b.left>a.left?b:a),id);
+  for(const q of P2)if(!q.l.length){const f=P2.find(z=>z!==q);if(f.l.length<2)return null;q.l.push(f.l.pop())}
+  const cut=(l,w,h)=>{if(l.length<2)return l[0];const d=w>h*(.7+Math.random()*.7)?'x':'y',m=1+Math.floor(Math.random()*(l.length-1)),a=l.slice(0,m),b=l.slice(m),u=sum(a.map(need))/sum(l.map(need));return[d,cut(a,d==='x'?w*u:w,d==='y'?h*u:h),cut(b,d==='x'?w*(1-u):w,d==='y'?h*(1-u):h)]};
+  const part=q=>{const l=[...q.l];for(let j=l.length-1;j>0;j--){const m=Math.floor(Math.random()*(j+1));[l[j],l[m]]=[l[m],l[j]]}return cut(l,q.w,q.h)};
+  return norm(['y',part(P2[0]),['x',vl.id,part(stem),vr.id]])}
+function start0(B){if(S.v.length>1){for(let t=0;t<20;t++){const g=startT(B);if(g)return g}}const v=S.v[0],coin=()=>Math.random()<.5;
+  if(!v){const g=seed(B);let best=g,c=1e9;for(const fx of[0,1])for(const fy of[0,1])for(const tr of[0,1]){const h=norm(turn(g,fx,fy,tr)),z=judge(h,B,2),k=z?z.cost:99;if(k<c){c=k;best=h}}return best}
+  const x0=S.c[0]+th('W'),y0=S.c[1]+th('N'),x1=S.c[2]-th('E'),y1=S.c[3]-th('S'),col=coin(),i=S.t.i,q=[];
+  const add=(key,a,b,c,d)=>{if(c-a>.7&&d-b>.7)q.push({key,x:a,y:b,w:c-a,h:d-b,left:(c-a)*(d-b),l:[]})};
+  if(col){add('L',x0,y0,v.x-i,y1);add('R',v.x+v.w+i,y0,x1,y1);add('T',v.x,y0,v.x+v.w,v.y-i);add('B',v.x,v.y+v.h+i,v.x+v.w,y1)}
+  else{add('T',x0,y0,x1,v.y-i);add('B',x0,v.y+v.h+i,x1,y1);add('L',x0,v.y,v.x-i,v.y+v.h);add('R',v.x+v.w+i,v.y,x1,v.y+v.h)}
+  {const u=Math.random(),g=u<.45?spine(B,q,v,coin):u<.7?gallery(B,v,coin):null;if(g)return g}
+  const near=q.filter(k=>S.ent.some(z=>Math.abs((z.v?(z.d>0?k.x+k.w:k.x):(z.d>0?k.y+k.h:k.y))-z.at)<.01)),home=(near.length?near:q)[Math.floor(Math.random()*(near.length||q.length))];
+  const need=id=>B.I[id].hall?4:B.I[id].aim,put=(k,id)=>{k.l.push(id);k.left-=need(id)};put(home,B.E);
+  const way=B.ids.filter(k=>B.I[k].type==='hall'),rest=B.ids.filter(k=>k!==B.E&&!way.includes(k)).sort((a,b)=>need(b)-need(a)+(Math.random()-.5)*12);for(const k of way)put(coin()?home:q[Math.floor(Math.random()*q.length)],k);
+  for(const id of rest){const empty=q.filter(k=>!k.l.length);put(empty.length&&coin()?empty[0]:q.reduce((a,b)=>b.left>a.left?b:a),id)}
+  for(const k of q)if(!k.l.length){const from=q.reduce((a,b)=>b.l.length>a.l.length?b:a);k.l.push(from.l.pop())}
+  const cut=(l,w,h)=>{if(l.length<2)return l[0];const d=w>h*(.7+Math.random()*.7)?'x':'y',m=1+Math.floor(Math.random()*(l.length-1)),a=l.slice(0,m),b=l.slice(m),u=sum(a.map(need))/sum(l.map(need));return[d,cut(a,d==='x'?w*u:w,d==='y'?h*u:h),cut(b,d==='x'?w*(1-u):w,d==='y'?h*(1-u):h)]};
+  const part=k=>{const z=q.find(n=>n.key===k);if(!z)return null;for(let i=z.l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[z.l[i],z.l[j]]=[z.l[j],z.l[i]]}return cut(z.l,z.w,z.h)};
+  return norm(col?['x',part('L'),['y',part('T'),v.id,part('B')],part('R')]:['y',part('T'),['x',part('L'),v.id,part('R')],part('B')])}
+function mutate(g,B){const rnd=n=>Math.floor(Math.random()*n),pick=l=>l[rnd(l.length)],u=Math.random(),d=pick(['x','y']);
+  if(u<.45){const a=pick(B.ids),b=pick(B.ids),sw=q=>isG(q)?[q[0],...q.slice(1).map(sw)]:q===a?b:q===b?a:q;return sw(g)}
+  if(u<.88){const a=pick(B.ids),h=norm(drop(g,a)),L=[];(function w(q){L.push(q);if(isG(q))q.slice(1).forEach(w)})(h);const at=pick(L),front=Math.random()<.5;
+    const ins=q=>q===at?(front?[d,a,q]:[d,q,a]):isG(q)?[q[0],...q.slice(1).map(ins)]:q;return norm(ins(h))}
+  const L=[];(function w(q){if(isG(q)){L.push(q);q.slice(1).forEach(w)}})(g);const at=pick(L),flip=Math.random()<.5;
+  const ch=q=>!isG(q)?q:q===at?(flip?[q[0]==='x'?'y':'x',...q.slice(1)]:[q[0],...q.slice(1).reverse()]):[q[0],...q.slice(1).map(ch)];return norm(ch(g))}
+let found=null,foundKey='',closest=false,busy=false;
+const layKey=()=>JSON.stringify([S.circ||'corr',S.v,S.ent,S.sep,S.c[2]-S.c[0],S.c[3]-S.c[1],S.t,S.w,S.m,!!S.dc,!!S.sua,locks().map(q=>q.id+q.v.toFixed(2)).sort(),S.r.map(q=>[q.id,q.type])]);
+const pause=()=>new Promise(q=>setTimeout(q));
+async function search(){const B=brief();if(B.key===foundKey)return;const best={},add=z=>{if(z&&!z.hard&&(!best[z.sig]||z.cost<best[z.sig].cost))best[z.sig]=z};let t=performance.now();
+  const breathe=async()=>{if(performance.now()-t>60){await pause();t=performance.now()}};
+  if(B.ids.length<6&&!S.v.length){const l=specs(B.ids);for(const q of l){add(judge(q,B,12,true));await breathe()}
+    if(!Object.keys(best).length)for(const q of l){add(judge(q,B,6));await breathe()}}
+  else{const stop=performance.now()+Math.min(700+(B.ids.length-5)*500+(S.v.length?900:0),3600);
+    while(performance.now()<stop){let g=null,z=null,c=99;for(let i=0;i<(S.v.length?60:1);i++){const h=start0(B),y=judge(h,B,4),e=y?y.cost:99;add(y);if(!g||e<c){g=h;c=e}if(i%20===19)await breathe()}
+      for(let i=0,N=260+B.ids.length*30;i<N;i++){const T=1.2*(1-i/N)**2+.03,h=mutate(g,B),y=judge(h,B,4);add(y);const e=y?y.cost:99;if(e<c||Math.random()<Math.exp((c-e)/T)){g=h;c=e}if(i%20===0)await breathe()}}
+    for(const z of Object.values(best).sort((u,v)=>u.cost-v.cost).slice(0,60))add(judge(z.g,B,14))}
+  const l=Object.values(best).sort((u,v)=>u.cost-v.cost),good=l.filter(z=>z.good),fair=good.filter(z=>z.fair);
+  found=(fair.length?fair:good).slice(0,24);closest=!found.length;if(closest)found=l.slice(0,8);foundKey=B.key}
+const at=()=>found&&layKey()===foundKey?found.findIndex(z=>JSON.stringify(z.g)===JSON.stringify(S.g)):-1;
+function use(z){const held=locks(),had=R;S.g=copy(z.g);S.n=copy(z.n);S.win=null;solve();relock(held);
+  if(!SOLO)for(const q of S.r)if(q.type==='hall'&&!had[q.id])setLock(q.id,R[q.id].w<R[q.id].h?'x':'y',true);if(!room(sel)&&!WN[sel])sel=null}
+/* Search if needed, then show a layout. base = state to return to with Undo, or if nothing works. */
+async function relayout(base,again){if(busy)return;const cached=layKey()===foundKey;note='';
+  if(!cached){busy=true;$('busy').hidden=false;await new Promise(q=>setTimeout(q,40));try{await search()}finally{busy=false;$('busy').hidden=true}}
+  const i=at();if(!found.length&&locks().length){S=JSON.parse(base);solve();render();askLocks(again||relayout,'No layout keeps all of these sizes. Unlock some and try again.');return}
+  if(!found.length){S=JSON.parse(base);note='These rooms do not fit in this outline. Remove a room, or make the home larger.';render();return}
+  if(found.length===1&&i===0)note=closest?'This is the closest layout for this outline.':'This is the only layout that meets every minimum in this outline.';
+  use(found[(i+1)%found.length]);if(JSON.stringify(S)!==base){undo.push(base);redo=[]}
+  if(closest&&!note)note='No layout meets every minimum here, so this is one of the closest.';render()}
+/* Which locks to keep. Asked when the set of locked sizes is new; the answer is remembered while it stays the same. */
+let answered='';const lockSet=()=>locks().map(q=>q.id+q.v.toFixed(2)).sort().join();
+function askLocks(go,msg){const l=locks(),D=$('ask');$('askmsg').textContent=msg||'Choose which sizes the new layout must keep. Everything else can change.';
+  $('asklist').innerHTML=l.map((q,i)=>`<label><input type="checkbox" id="q${i}" checked><span>${esc(room(q.id).name)}</span><span>${q.kind==='l'?'Length':'Width'} ${f(q.v)} m</span></label>`).join('');
+  const done=all=>{const base=JSON.stringify(S);l.forEach((q,i)=>{if(all||!$('q'+i).checked)setLock(q.id,q.ax,false)});D.close();answered=lockSet();go(base)};
+  $('askgo').onclick=()=>done(false);$('asknone').onclick=()=>done(true);$('askno').onclick=()=>D.close();D.showModal()}
+const nextLayout=()=>{if(busy)return;if(locks().length&&lockSet()!==answered)askLocks(relayout);else relayout(JSON.stringify(S))};
+function addRoom(type,from){if(busy)return;if(S.r.length>=12){note='Twelve rooms is the most this prototype handles.';render();return}
+  const base=from||JSON.stringify(S),id='r'+(Math.max(0,...S.r.map(q=>+q.id.slice(1)||0))+1);S.r=[...S.r,{id,type,name:autoName(type)}];S.m={...S.m,[id]:copy(TYPES[type].m)};if(type==='hall'&&S.r.filter(q=>q.type==='hall').length===1)S.sep=[...(S.sep||[]),[id,entryId()]];sel=id;return relayout(base,b=>addRoom(type,b))}
+/* Taking a room out keeps the arrangement when it can: the neighbours grow into the gap. */
+function removeRoom(id){if(busy)return;note='';if(room(id).type==='ent'){note='Every plan keeps its entrance hall, because the front door opens there.';render();return}if(S.r.length<3){note='Keep at least two rooms.';render();return}
+  const base=JSON.stringify(S),before=problems().length,heldBefore=JSON.stringify(locks().filter(q=>q.id!==id)),Q={...R};S.L={...S.L};delete S.L[id];delete Q[id];S.g=norm(drop(S.g,id));S.r=S.r.filter(q=>q.id!==id);S.sep=(S.sep||[]).filter(q=>!q.includes(id));const m={...S.m};delete m[id];S.m=m;if(S.win)S.win=S.win.filter(z=>z.r!==id);sel=null;
+  const all={},top=tree(S.g,null,all),box=n=>{if(n.type==='void')return room(n.id);if(!n.ch)return Q[n.id];const b=n.ch.map(box),x=Math.min(...b.map(q=>q.x)),y=Math.min(...b.map(q=>q.y));return{x,y,w:Math.max(...b.map(q=>q.x+q.w))-x,h:Math.max(...b.map(q=>q.y+q.h))-y}};
+  S.n={};for(const n of Object.values(all))if(n.p){const b=box(n),z=n.p.dir==='x'?b.w:b.h;S.n[n.id]={s:z}}
+  const held=JSON.parse(heldBefore);solve();relock(held);V=access(R,typesOf());if(problems().length>before)return relayout(base);undo.push(base);redo=[];render()}
+function setType(id,type){if(busy)return;const base=JSON.stringify(S),q=room(id),old=q.type,auto=q.name.startsWith(TYPES[old].name);
+  S.r=S.r.map(k=>k.id===id?{...k,type}:k);if(auto)S.r=S.r.map(k=>k.id===id?{...k,name:autoName(type,id)}:k);S.m={...S.m,[id]:copy(TYPES[type].m)};
+  if(isHall(old)||isHall(type))return relayout(base);note='';undo.push(base);redo=[];render()}
+function rename(id,name){name=name.trim().slice(0,30);if(!name||name===room(id).name)return;S.r=S.r.map(k=>k.id===id?{...k,name}:k)}
+
+/* Drawing */
+const svg=$('svg');
+function frame(force){const W=svg.clientWidth,H=svg.clientHeight,[a,b,c,d]=S.c;if(!W||!H)return;if(!force&&view?.user&&view.W===W&&view.H===H&&view.mk!=='floor')return;
+  const has=k=>winsOn(k).length>0,pd=pads(),l=has('W')?128:84,rt=has('E')?66:26,t=has('N')?52:26,bt=has('S')?134:92,mk=[cur,a,b,l,rt,t,bt,pd.W,pd.E,pd.N,pd.S].join(),s=Math.min((W-l-rt)/(c-a+pd.W+pd.E),(H-t-bt)/(d-b+pd.N+pd.S));
+  if(!force&&view&&view.W===W&&view.H===H&&view.mk===mk){const v=view;
+    if(v.ox+a*v.s>l-14&&v.oy+b*v.s>t-10&&v.ox+c*v.s<W-rt+16&&v.oy+d*v.s<H-bt+14&&v.s>s*.62)return}
+  view={W,H,s,mk,ox:l+(W-l-rt-s*(c-a+pd.W+pd.E))/2-(a-pd.W)*s,oy:t+(H-t-bt-s*(d-b+pd.N+pd.S))/2-(b-pd.N)*s}}
+/* strip of the core shown beside the apartment, where they touch */
+const pads=()=>{if(SOLO)return{W:0,E:0,N:0,S:0};const o={W:0,E:0,N:0,S:0},[a,b,c,d]=S.c,w=gal(B)?B.gal.w+.35:1.7;for(const z of S.ent){if(!z.v&&z.d>0&&z.at>d-1)o.S=w;if(z.v&&z.d<0&&z.at<a+1)o.W=w;if(z.v&&z.d>0&&z.at>c-1)o.E=w;if(!z.v&&z.d<0&&z.at<b+1)o.N=w}return o};
+const X=x=>view.ox+x*view.s,Y=y=>view.oy+y*view.s;
+const rect=(x,y,w,h,st)=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*view.s}" height="${h*view.s}" style="${st}"/>`;
+const line=(a,b,c,d,w=1)=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="var(--ink)" stroke-width="${w}"/>`;
+const txt=(x,y,t,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${o}>${t}</text>`;
+const BG='fill:var(--bg)';
+/* A dimension number that can be clicked and retyped. e says what it controls. */
+const num=(x,y,v,e,o={})=>`<g class="dn" data-e="${e}" tabindex="0" role="button" aria-label="Edit dimension ${f(v)}" transform="translate(${x} ${y})${o.rot?` rotate(${o.rot})`:''}"><rect x="-18" y="-14" width="36" height="20"/><text text-anchor="middle" ${o.st||''}>${f(v)}</text></g>`;
+function door(hx,hy,tx,ty,ex,ey){const r=Math.hypot(tx-hx,ty-hy)*view.s,sw=(tx-hx)*(ey-hy)-(ty-hy)*(ex-hx)>0?1:0;
+  return line(hx,hy,tx,ty,2)+`<path d="M${X(tx)} ${Y(ty)}A${r} ${r} 0 0 ${sw} ${X(ex)} ${Y(ey)}" fill="none" stroke="var(--ink)" stroke-width=".8"/>`}
+/* front door in the wall shared with the landing, opening inwards */
+function frontDoor(z,deep){const w=Math.min(.9,z.b-z.a-.04),m=(z.a+z.b)/2-w/2,t=z.t,l=Math.min(w,deep),q=z.d>0?z.at:z.at-t;
+  return z.v?rect(q,m,t,w,BG)+door(z.at,m+w,z.at-z.d*l,m+w,z.at,m):rect(m,q,w,t,BG)+door(m,z.at,m,z.at-z.d*l,m+w,z.at)}
+function openings(){const pas=R[entryId()];let o='';
+  for(const z of allWins()){const q=winRect(z);o+=rect(q.x,q.y,q.w,q.h,BG);
+    if(q.ax==='x')for(const[u,t]of[[0,1],[.5,1.6],[1,1]])o+=line(q.x+q.w*u,q.y,q.x+q.w*u,q.y+q.h,t);
+    else for(const[u,t]of[[0,1],[.5,1.6],[1,1]])o+=line(q.x,q.y+q.h*u,q.x+q.w,q.y+q.h*u,t)}
+  const z0=doorAt(pas);if(z0)o+=frontDoor(z0,Math.min(1.2,z0.v?pas.w:pas.h));
+  for(const n of rooms){const q0=V.via[n.id];if(!q0||sepd(n.id,q0.p))continue;const r=R[n.id],k=q0.k,slide=S.sua&&n.id===first('bath');
+    const H=k.ax==='x',L=k.b-k.a,t=k.t,wall=k.d>0?k.face-t:k.face,open=TYPES[n.type].open||isHall(n.type);
+    const w=Math.min(open?.9:TYPES[n.type].fixed&&!slide?.7:.8,L-.1);if(w<.3)continue;
+    const start=Math.abs(k.a-(H?r.x:r.y))<.01,m=open?k.a+(L-w)/2:start?k.a+.1:k.b-.1-w,h=start?m:m+w,far=start?m+w:m;
+    o+=H?rect(m,wall,w,t,BG):rect(wall,m,t,w,BG);if(open)continue;
+    if(slide){const q=k.face+k.d*.04,lo=H?r.x:r.y,hi=lo+(H?r.w:r.h),u=start?Math.min(m+w*.55,hi-w):Math.max(m-w*.55,lo);
+      o+=H?line(u,q,u+w,q,2.4):line(q,u,q,u+w,2.4)}
+    else o+=H?door(h,k.face,h,k.face+k.d*w,far,k.face):door(k.face,h,k.face+k.d*w,h,k.face,far)}
+  return o}
+function draw(){
+  const[a,b,c,d]=S.c,bad=new Set(problems().map(i=>i[0]));
+  let D='',t='';const pd=pads();
+  let o=`<defs><clipPath id="cl"><rect x="${X(a-pd.W)}" y="${Y(b-pd.N)}" width="${(c-a+pd.W+pd.E)*view.s}" height="${(d-b+pd.N+pd.S)*view.s}"/></clipPath></defs><g clip-path="url(#cl)" opacity=".42">${SOLO?'':drawAccess(true)}</g>`+S.reg.map(q=>inkOf(q,S)).map(q=>rect(q.x,q.y,q.w,q.h,'fill:var(--ink)')).join('');
+  for(const n of rooms){const r=R[n.id],pw=r.w*view.s,ph=r.h*view.s,cx=X(r.x+r.w/2),cy=Y(r.y+r.h/2),A=f(r.w*r.h,1)+' m²',two=(x,y)=>{D+=num(x-22,y,r.w,`r:${n.id}:x`,{st:col})+txt(x,y,'×',col)+num(x+22,y,r.h,`r:${n.id}:y`,{st:col})},col=bad.has(n.id)?'style="fill:var(--bad)"':'';
+    o+=rect(r.x,r.y,r.w,r.h,bad.has(n.id)?'fill:var(--badbg)':BG);
+    if(sel===n.id)t+=rect(r.x,r.y,r.w,r.h,'fill:none;stroke:var(--sel);stroke-width:3');
+    const nm=n.name.length*8.6<=pw?n.name:shortName(n).length*8.6<=pw?shortName(n):n.name.slice(0,Math.max(2,Math.floor(pw/8.6)-1))+'…',nw=nm.length*7.8;
+    const name=(x,y)=>{D+=`<g class="dn" data-e="n:${n.id}" tabindex="0" role="button" aria-label="Rename ${esc(n.name)}" transform="translate(${x} ${y})"><rect x="${-nw/2-3}" y="-14" width="${nw+6}" height="19"/><text text-anchor="middle" font-weight="700" ${col}>${esc(nm)}</text></g>`};
+    if(ph<58){const full=nw+165<pw,half=nw+62<pw,x0=cx-(nw+(full?155:55))/2;
+      if(full){name(x0+nw/2,cy+5);t+=txt(x0+nw+30,cy+5,A,col);two(x0+nw+108,cy+5)}else if(half){name(x0+nw/2,cy+5);t+=txt(x0+nw+30,cy+5,A,col)}else name(cx,cy+5)}
+    else{const k=pw>92;name(cx,cy-(k?10:2));if(pw>44)t+=txt(cx,cy+(k?8:16),A,col);if(k)two(cx,cy+26)}}
+  /* room separations: no wall, a dashed line where one space ends and the next begins */
+  const seps=pairs().filter(q=>sepd(q.a,q.b));for(const q of seps){const z=strip(q.k);if(q.k.t)o+=rect(z.x,z.y,z.w,z.h,BG)}
+  o+=openings();
+  for(const q of seps){const z=strip(q.k),h=z.ax==='y';o+=`<line x1="${X(h?z.x:z.x+z.w/2)}" y1="${Y(h?z.y+z.h/2:z.y)}" x2="${X(h?z.x+z.w:z.x+z.w/2)}" y2="${Y(h?z.y+z.h/2:z.y+z.h)}" stroke="var(--sepc)" stroke-width="1.8" stroke-dasharray="9 5"/>`}
+  for(const[label,rule]of rules().slice(-1)){const D0=label==='DB-SUA'?1.5:1.2,E=entryId(),px=D0/2*view.s;
+    for(const n of rooms){const c0=rule(n.id).c;if(!c0)continue;const r=R[n.id],ok=Math.min(r.w,r.h)>D0-.004,col=`var(${ok?'--sel':'--bad'})`,side=n.id===E&&isHall(n.type),mx=r.x+r.w/2,my=r.y+r.h/2;
+      const dz=side&&doorAt(r),L=dz?[dz.v?[dz.at-dz.d*D0/2,clamp((dz.a+dz.b)/2,r.y+Math.min(D0,r.h)/2,r.y+r.h-Math.min(D0,r.h)/2)]:[clamp((dz.a+dz.b)/2,r.x+Math.min(D0,r.w)/2,r.x+r.w-Math.min(D0,r.w)/2),dz.at-dz.d*D0/2]]:[[mx,my]];if(c0>1)L.push(r.h>r.w?[mx,r.y+1.35]:[r.x+1.35,my]);
+      for(const[x,y]of L)o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${px}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="6 4"/>`+(px>42&&!(side&&r.w<D0+1.8)?txt(X(x)-(side?px+26:0),side?Y(y)+5:Y(y)+px+(D0>1.4?-7:14),'Ø '+f(D0),`style="font-size:13px;fill:${col}"`):'')}}
+  /* overall dimensions */
+  const tick=(x,y)=>`<line x1="${x-5}" y1="${y+5}" x2="${x+5}" y2="${y-5}" stroke="var(--ink)" stroke-width="1.8"/>`,ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)"/>`;
+  /* chain of piers and windows along each facade */
+  const chain={};
+  for(const k of'NSWE'){const l=winsOn(k);if(!l.length)continue;chain[k]=1;const v=k==='W'||k==='E',q={N:Y(b-pd.N)-24,S:Y(d+pd.S)+50,W:X(a-pd.W)-50,E:X(c+pd.E)+24}[k],T=v?Y:X,p0=start(k);
+    const e=[p0,...l.flatMap(z=>[z.p,z.p+z.w]),finish(k)],w0={N:Y(b)-5,S:Y(d)+5,W:X(a)-5,E:X(c)+5}[k],w1=q+(k==='N'||k==='W'?-5:5);
+    o+=v?ln(q,T(e[0]),q,T(e.at(-1))):ln(T(e[0]),q,T(e.at(-1)),q);
+    for(const z of e)o+=v?ln(w0,T(z),w1,T(z))+tick(q,T(z)):ln(T(z),w0,T(z),w1)+tick(T(z),q);
+    let up=false;for(let j=0;j<e.length-1;j++){const len=e[j+1]-e[j],small=len*view.s<33,m=T((e[j]+e[j+1])/2);up=small&&!up;const h=up?13:0,id=j%2?'w:'+l[(j-1)/2].i:`g:${k}:${j/2}`;
+      D+=v?num(k==='W'?q-7-h:q+16+h,m,len,id,{rot:-90}):num(m,k==='N'?q-7-h:q+17+h,len,id)}}
+  /* inner chains along the south and west sides: wall, room, wall, room… measured clear, closest to the plan */
+  for(const k of'SW'){const v=k==='W',[u0,u1]=span(k),face=v?a+th('W'):d-th('S'),l=rooms.map(n=>[n.id,R[n.id]]).filter(([,r])=>v?Math.abs(r.x-face)<.006:Math.abs(r.y+r.h-face)<.006).sort((p,q)=>v?p[1].y-q[1].y:p[1].x-q[1].x),seg=[];let e0=u0;
+    for(const[id,r]of l){const s0=v?r.y:r.x,s1=v?r.y+r.h:r.x+r.w;if(s0>e0+.004)seg.push([e0,s0]);seg.push([s0,s1,id]);e0=s1}if(u1>e0+.004)seg.push([e0,u1]);if(!l.length)continue;
+    const q=v?X(a-pd.W)-24:Y(d+pd.S)+24,T=v?Y:X,w0=v?X(a)-5:Y(d)+5,w1=q+(v?-5:5),e=[seg[0][0],...seg.map(z=>z[1])];
+    o+=v?ln(q,T(e[0]),q,T(e.at(-1))):ln(T(e[0]),q,T(e.at(-1)),q);for(const z of e)o+=v?ln(w0,T(z),w1,T(z))+tick(q,T(z)):ln(T(z),w0,T(z),w1)+tick(T(z),q);
+    let up=false;for(const[s0,s1,id]of seg){const len=s1-s0,m=T((s0+s1)/2),small=!!id&&len*view.s<34;up=small&&!up;const h=up?12:0;
+      if(id)D+=v?num(q-7-h,m,len,`r:${id}:y`,{rot:-90}):num(m,q+17+h,len,`r:${id}:x`);
+      else o+=v?txt(0,0,f(len),`transform="translate(${q+12} ${m}) rotate(-90)" style="font-size:10px;fill:var(--mut)"`):txt(m,q-5,f(len),'style="font-size:10px;fill:var(--mut)"')}}
+  const yy=Y(d+pd.S)+(chain.S?104:58),xx=X(a-pd.W)-(chain.W?102:56);
+  o+=ln(X(a),yy,X(c),yy)+ln(X(a),yy-8,X(a),yy+6)+ln(X(c),yy-8,X(c),yy+6)+tick(X(a),yy)+tick(X(c),yy);D+=num(X((a+c)/2),yy+18,c-a,'c:x');
+  o+=ln(xx,Y(b),xx,Y(d))+ln(xx-6,Y(b),xx+8,Y(b))+ln(xx-6,Y(d),xx+8,Y(d))+tick(xx,Y(b))+tick(xx,Y(d));D+=num(xx-8,Y((b+d)/2),d-b,'c:y',{rot:-90});
+  const w=P.find(p=>p.id===sel);if(w)t+=rect(w.x,w.y,w.w,w.h,'fill:var(--sel);fill-opacity:.5;stroke:var(--sel);stroke-width:2');
+  const ws=allWins(),zs=ws.find(z=>z.i===sel);if(zs){const q=winRect(zs);t+=rect(q.x,q.y,q.w,q.h,'fill:var(--sel);fill-opacity:.45;stroke:var(--sel);stroke-width:2.5')}
+  $('draw').innerHTML=o;$('top').innerHTML=t;$('dims').innerHTML=D;
+  makeHits(ws);
+  for(const e of hits){const z=ws.find(z=>z.i===e.dataset.id),r=R[e.dataset.id]||(z?winRect(z):P.find(p=>p.id===e.dataset.id)),g=e.dataset.w?(r.ext!=null?28:20):0;
+    let x=X(r.x),y=Y(r.y),w=r.w*view.s,h=r.h*view.s;
+    if(g&&r.ax==='x'&&w<g){x-=(g-w)/2;w=g}if(g&&r.ax==='y'&&h<g){y-=(g-h)/2;h=g}
+    e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('width',w);e.setAttribute('height',h)}}
+
+/* Panel */
+const inp=(id,l,v,x='')=>`<label for="${id}">${l}</label><input id="${id}" inputmode="decimal" autocomplete="off" value="${v}">${x}`;
+function panel(){
+  const act=document.activeElement?.id,[a,b,c,d]=S.c;
+  const sh=S.shape||'rect',pic={rect:'<rect x="3" y="5" width="34" height="22"/>',L:'<path d="M3 5H23V15H37V27H3Z"/>',T:'<path d="M3 5H37V15H27V27H13V15H3Z"/>'};
+  $('cont').innerHTML=`<div class="shapes">${[['rect','Rectangular'],['L','L shape'],['T','T shape']].map(([k,l])=>`<button data-shape="${k}" aria-pressed="${sh===k}"><svg viewBox="0 0 40 32" aria-hidden="true">${pic[k]}</svg>${l}</button>`).join('')}</div>
+    <div class="f two">${inp('cx','Width (m)',f(c-a))}</div><div class="f two">${inp('cy','Depth (m)',f(d-b))}</div>
+    ${sh==='L'?`<p class="sub">Corner cut away</p><div class="f two">${inp('nw','Width (m)',f(S.nw))}</div><div class="f two">${inp('nd','Depth (m)',f(S.nd))}</div>`:''}
+    ${sh==='T'?`<p class="sub">Narrower part</p><div class="f two">${inp('sw','Width (m)',f(S.sw))}</div><div class="f two">${inp('bd','Depth of the wide part (m)',f(S.bd))}</div>`:''}
+    <p class="note">Outside measurements, over the walls. To move the front door, use Move door and click a wall.</p>`;$('circs').innerHTML=circHTML();$('lays').innerHTML=laysHTML();
+  for(const k of['dc','sua'])$(k).setAttribute('aria-pressed',!!S[k]);
+  $('suan').textContent=[S.dc&&'DC-09: minimum areas and distances for any home in the Comunitat Valenciana.',S.sua&&'DB-SUA Annex A: widths and 1,50 m turning circles for wheelchair users. It sets no areas.',S.dc&&S.sua&&'With both on, the stricter value applies.'].filter(Boolean).join(' ')||'Off. Only your own minimums apply.';
+  const f3=v=>f(v,Math.abs(v*100-Math.round(v*100))>1e-6?3:2);
+  $('thk').innerHTML=['f','p','i'].map(k=>`<div class="f two">${inp('t'+k,TN[k]+' (m)',f3(S.t[k]))}</div>`).join('');
+  const n=nodes[sel],w=P.find(p=>p.id===sel);let h;
+  if(n){const r=R[n.id];h=`<h2>${esc(n.name)}</h2><div class="f long"><label for="nm">Name</label><input id="nm" maxlength="30" autocomplete="off" value="${esc(n.name)}"></div>${n.type==='ent'?'<p class="note">The front door always opens here.'+(first('hall')?'':' With no separate corridor, it also leads to the other rooms.')+'</p>':`<div class="f long"><label for="ty">Type</label><select id="ty">${Object.entries(TYPES).filter(([k])=>k!=='ent').map(([k,t])=>`<option value="${k}"${k===n.type?' selected':''}>${t.name}</option>`).join('')}</select></div>`}`;
+    /* length is the longer side, width the shorter one */
+    for(const[ax,l,v]of(r.h>r.w+.004?[['y','Length (m)',r.h],['x','Width (m)',r.w]]:[['x','Length (m)',r.w],['y','Width (m)',r.h]])){const g=gov(n,ax),k=g&&S.n[g.id].k;
+      h+=`<div class="f ${g?'':'two'}">${inp('d'+ax,l,f(v),g?`<button id="k${ax}" aria-pressed="${!!k}" aria-label="${l}: lock size">${k?'Locked':'Flexible'}</button>`:'')}</div>`;
+      if(!g)h+='<p class="note">This size is set by the outline.</p>'}
+    h+=`<div class="f two">${inp('ma','Minimum area (m²)',f(S.m[n.id][0],1))}</div><div class="f two">${inp('mw','Minimum width (m)',f(S.m[n.id][1]))}</div>`;h+=rules().map(q=>q[1](n.id).txt).filter(Boolean).map(q=>`<p class="note">${q}</p>`).join('')+(n.type==='ent'?'':'<button id="rd" class="full">Delete room</button>')}
+  else if(allWins().some(z=>z.i===sel)){const z=allWins().find(z=>z.i===sel),v=z.k==='W'||z.k==='E';
+    h=`<h2>Window, ${esc(nodes[z.r].name)}</h2><div class="f two">${inp('vw','Width (m)',f(z.w))}</div><div class="f two">${inp('vp',`From ${v?'north':'west'} corner (m)`,f(z.p-start(z.k)))}</div><button id="vd" class="full">Delete window</button><p class="note">Drag it along the wall, or click any dimension on the plan.</p>`}
+  else if(w){h=`<h2>${w.ext==null&&!Math.min(w.w,w.h)?'Room separation':wn(w.id)}</h2>`;
+    if(w.ext==null)for(const q of pairs()){const z=strip(q.k),v=w.ax==='x',same=v?Math.abs(z.x+z.w/2-w.x-w.w/2)<.06&&z.y<w.y+w.h-.05&&z.y+z.h>w.y+.05:Math.abs(z.y+z.h/2-w.y-w.h/2)<.06&&z.x<w.x+w.w-.05&&z.x+z.w>w.x+.05;if(z.ax!==w.ax||!same)continue;
+      const on=sepd(q.a,q.b);h+=`<p class="pair">${esc(nodes[q.a].name)} and ${esc(nodes[q.b].name)}</p><div class="seg"><button data-sep="${q.a}|${q.b}" data-on="" aria-pressed="${!on}">Wall</button><button data-sep="${q.a}|${q.b}" data-on="1" aria-pressed="${on}">Separation</button></div>`}
+    if(w.ext!=null)h+='<p class="note">Drag it to change the size of the home, or click its measurement.</p>'+(S.w[w.id]==='f'?'<button id="va" class="full">Add window to this wall</button>':'');
+    if(w.ext==null)h+='<p class="note">Drag it, or use the arrow keys, in 5 cm steps. The outline does not change.</p>'}
+  else h='<h2>Select a wall or a room</h2><p class="note">Click any dimension or room name on the plan to change it. Drag a wall or a window to move it. Click a room to type or lock its sizes.</p>';
+  $('insp').innerHTML=h;
+  const bad=new Set(problems().map(i=>i[0]));
+  $('list').innerHTML=rooms.map(n=>`<div class="row"><button id="l-${n.id}" data-r="${n.id}" aria-current="${sel===n.id}"><span>${esc(n.name)}</span><span class="${bad.has(n.id)?'bad':''}">${f(R[n.id].w*R[n.id].h,1)} m²${bad.has(n.id)?(R[n.id].w*R[n.id].h<S.m[n.id][0]?', too small':', check'):''}</span></button>${n.type==='ent'?'<span class="nodel"></span>':`<button class="del" data-del="${n.id}" aria-label="Delete ${esc(n.name)}" title="Delete room"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14"/></svg></button>`}</div>`).join('');
+  $('tot').innerHTML=`<span>Total usable</span><span>${f(sum(rooms.map(n=>R[n.id].w*R[n.id].h)),1)} m²</span>`;
+  const floor=sum(rooms.map(n=>Math.max(S.m[n.id][0],...rules().map(q=>q[1](n.id).a||0)))),inside=areaOf(S.reg);
+  $('need').textContent=`Minimum areas add up to ${f(floor,1)} m². The outline holds ${f(inside,1)} m², including halls and interior walls.`;
+  const nl=locks().length;$('lk').style.display=nl?'':'none';$('lk').hidden=!nl;$('lk').textContent=`Locked sizes (${nl})`;
+  const li=at();$('lay').textContent=li>=0?`${closest?'Closest':'Layout'} ${li+1} of ${found.length}`:'';
+  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+  if(act&&$(act)&&document.activeElement!==$(act))$(act).focus()}
+function render(force){if(busy)return;document.body.dataset.level=cur?'unit':'floor';if(!cur){renderFloor(force);return}solve();B.u[cur].S=S;head();V=access(R,typesOf());if(!drag)frame(force);if(!view)return;draw();panel();
+  const i=problems(),m=$('msg');m.className=note||i.length?'bad':'';
+  const l=[note.replace(/\.$/,''),...i.map(x=>x[1])].filter(Boolean);
+  if(adding&&!note){m.className='';m.textContent=adding==='door'?'Click on an outer wall to place the front door. Press Esc to cancel.':adding==='sep'?'Click on an interior wall to replace it with a room separation. Click on a separation to put the wall back. Press Esc to cancel.':'Click on a facade to place the window. Press Esc to cancel.'}else m.textContent=l.slice(0,2).join('. ')+(l.length>2?`. ${l.length-2} more.`:'')||'All rooms meet their minimums.';
+  save()}
+function act(fn){if(busy)return;if(!cur){actFloor(fn);return}const b=JSON.stringify(S);fn();if(JSON.stringify(S)!==b){undo.push(b);redo=[]}render()}
+
+/* Hit areas: created once per layout, then only moved */
+let hits=[],hitsFor='';
+function makeHits(ws){const key=built+ws.map(z=>z.i);if(hitsFor===key)return;hitsFor=key;$('hits').textContent='';
+  hits=[...rooms.map(n=>[n.id,n.name,'']),...P.map(p=>[p.id,wn(p.id),p.ax]),...ws.map(z=>[z.i,'Window, '+nodes[z.r].name,z.k==='N'||z.k==='S'?'x':'y'])].map(([id,l,ax])=>{
+    const e=document.createElementNS('http://www.w3.org/2000/svg','rect');e.dataset.id=id;if(ax){e.dataset.w=1;e.setAttribute('class',ax)}
+    e.setAttribute('tabindex',0);e.setAttribute('role','button');e.setAttribute('aria-label',l);$('hits').append(e);return e})}
+/* Add window: the icon follows the pointer, a preview shows the spot, one click places it and ends the mode */
+let adding=false,skip=false;
+const setAdd=(v,e)=>{adding=v;$('gw').style.display=v==='win'||v==='door'?'block':'none';$('gs').style.display=v==='sep'?'block':'none';svg.parentNode.classList.toggle('add',v);$('ghost').hidden=!v||!e||e.pointerType==='touch'||!e.clientX;if(v&&e)moveGhost(e);$('prev').innerHTML=''};
+const moveGhost=e=>{$('ghost').style.left=e.clientX+14+'px';$('ghost').style.top=e.clientY+12+'px'};
+/* the outer wall within reach of the pointer */
+function nearWall(e){const q=svg.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let best=null,m=26;
+  for(const k of'NSWE'){const w=P.find(p=>p.id===k),dx=Math.max(X(w.x)-x,x-X(w.x+w.w),0),dy=Math.max(Y(w.y)-y,y-Y(w.y+w.h),0),d=Math.hypot(dx,dy);if(d<m){m=d;best=k}}return best}
+/* the stretch between two rooms nearest the pointer */
+function nearPair(e){const q=svg.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let best=null,m=16;
+  for(const z of pairs()){const w=strip(z.k),d=Math.hypot(Math.max(X(w.x)-x,x-X(w.x+w.w),0),Math.max(Y(w.y)-y,y-Y(w.y+w.h),0));if(d<m){m=d;best=z}}return best}
+addEventListener('pointermove',e=>{if(!adding)return;$('ghost').hidden=e.pointerType==='touch';moveGhost(e);
+  if(adding==='sep'){const z=svg.contains(e.target)&&nearPair(e),w=z&&strip(z.k),h=w&&w.ax==='y';
+    $('prev').innerHTML=z?`<line x1="${X(h?w.x:w.x+w.w/2)}" y1="${Y(h?w.y+w.h/2:w.y)}" x2="${X(h?w.x+w.w:w.x+w.w/2)}" y2="${Y(h?w.y+w.h/2:w.y+w.h)}" stroke="var(--sel)" stroke-width="9" stroke-opacity=".75"/>`:'';return}
+  const k=svg.contains(e.target)&&nearWall(e),z=k&&planWin(k,along(k,e));let h='';if(z&&!z.no){const q=winRect(z);h=rect(q.x,q.y,q.w,q.h,'fill:var(--bg);stroke:var(--sel);stroke-width:2.5')+(q.ax==='x'?line(q.x+q.w/2,q.y,q.x+q.w/2,q.y+q.h,2):line(q.x,q.y+q.h/2,q.x+q.w,q.y+q.h/2,2))}
+  $('prev').innerHTML=h});
+addEventListener('pointerdown',e=>{if(adding&&!svg.contains(e.target)&&!$('addw').contains(e.target)&&!$('adds').contains(e.target)){note='';setAdd(false);render()}});
+const along=(k,e)=>{const q=svg.getBoundingClientRect();return k==='W'||k==='E'?(e.clientY-q.top-view.oy)/view.s:(e.clientX-q.left-view.ox)/view.s};
+svg.addEventListener('pointerdown',e=>{if(e.button&&e.button!==1)return;skip=false;if(view&&(e.button===1||!adding&&!e.target.closest('.dn,[data-id]'))){e.preventDefault();drag={pan:1,x:e.clientX,y:e.clientY,ox:view.ox,oy:view.oy,pid:e.pointerId};svg.setPointerCapture(e.pointerId);return}if(e.target.closest('.dn')&&!adding)return;if(!cur){downFloor(e);return}const h=e.target.closest('[data-id]');note='';
+  if(adding==='sep'){const z=nearPair(e);skip=true;if(!z){note='Click on a wall between two rooms.';render();return}setAdd(false);act(()=>toggleSep(z.a,z.b));return}
+  if(adding==='door'){const k=nearWall(e);skip=true;if(!k){note='Click on an outer wall to place the front door.';render();return}const base=JSON.stringify(S),fc={W:S.c[0],E:S.c[2],N:S.c[1],S:S.c[3]}[k],v=k==='W'||k==='E',lo=Math.min(...S.reg.map(q=>v?q.y:q.x));
+    S.door={k,p:along(k,e)-lo};soloFrame();setAdd(false);note='';relayout(base);return}
+  if(adding){const k=nearWall(e);skip=true;if(!k){note='Click on an outer wall to place the window.';render();return}act(()=>{if(addWin(k,along(k,e)))setAdd(false)});return}
+sel=h?h.dataset.id:null;
+  if(h?.dataset.w){solve();drag={id:sel,x:e.clientX,y:e.clientY,base:JSON.stringify(S),pid:e.pointerId};svg.setPointerCapture(e.pointerId)}render()});
+svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(drag.pan){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on&&Math.hypot(dx,dy)<3)return;drag.on=1;view.ox=drag.ox+dx;view.oy=drag.oy+dy;view.user=1;render();return}if(!cur){moveFloor(e);return}
+  const z=allWins().find(z=>z.i===drag.id);
+  if(z){const v=z.k==='W'||z.k==='E',px=v?e.clientY-drag.y:e.clientX-drag.x;if(!drag.on&&Math.abs(px)<3)return;drag.on=1;S=JSON.parse(drag.base);solve();const q=allWins().find(q=>q.i===drag.id),s0=start(q.k);
+    setWin(drag.id,s0+Math.round((q.p-s0+px/view.s)/STEP)*STEP,q.w,true);render();return}
+  const w=P.find(p=>p.id===drag.id),px=w.ax==='x'?e.clientX-drag.x:e.clientY-drag.y;
+  if(!drag.on&&Math.abs(px)<3)return;drag.on=1;S=JSON.parse(drag.base);solve();moveWall(P.find(p=>p.id===drag.id),px/view.s);render()});
+const end=e=>{if(!drag||e.pointerId!==drag.pid)return;if(drag.pan){const d=drag;drag=null;if(!d.on){sel=null;note=''}render();return}if(!cur){endFloor(e);return}if(JSON.stringify(S)!==drag.base){undo.push(drag.base);redo=[]}drag=null;render()};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+$('hits').addEventListener('keydown',e=>{if(!cur){keyFloor(e);return}const id=e.target.dataset.id,w=P.find(p=>p.id===id);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=id;render();return}
+  const z=allWins().find(z=>z.i===id);
+  if(z){const v=z.k==='W'||z.k==='E',d={[v?'ArrowUp':'ArrowLeft']:-1,[v?'ArrowDown':'ArrowRight']:1}[e.key];sel=id;
+    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();note='';act(()=>delWin(id))}else if(d){e.preventDefault();note='';act(()=>setWin(id,z.p+d*STEP,z.w))}return}
+  const d={x:{ArrowLeft:-1,ArrowRight:1},y:{ArrowUp:-1,ArrowDown:1}}[w?.ax]?.[e.key];
+  if(d){e.preventDefault();sel=id;act(()=>moveWall(w,d*STEP))}});
+/* ================= THE WHOLE FLOOR =================
+   B = the building floor. b outline, w type of each outer wall, t wall thickness, n apartments, core, x and m party walls, u apartments.
+   Everything an apartment needs from outside (outline, notch, wall types, landing) is worked out here by frameOf(). */
+const newFloor=()=>{const o={acc:'core',gal:{k:'N',w:1.5,o:'x',u:null},cut:[[],[]],b:[0,0,26,17],w:{N:'f',S:'f',E:'f',W:'f'},t:{f:.3,p:.25},n:5,
+  core:{k:'face',lob:false,lw:1.6,ld:1.7,lt:.25,sw:1,st:.2,la:1.5,h:3,fl:10,cx:13,cy:8.5},x:{},m:{},u:{}};walls0(o);const d=READY;for(const k of slots(o))o.u[k]=d[k]?copy(d[k]):{name:null,S:null};return o};
+let B=null,G=null;
+const SLOTS={2:['L','R'],3:['TL','TR','B'],4:['TL','TR','BR','BL'],5:['TL','TR','BR','BM','BL']},slots=q=>gal(q)?Array.from({length:q.n},(_,i)=>'G'+(i+1)):SLOTS[q.n];
+const colour=k=>`var(--u${slots(B).indexOf(k)})`,unitName=k=>B.u[k]?.name||'Apartment '+(slots(B).indexOf(k)+1);
+const box=(a,b,c,d)=>({x:a,y:b,w:c-a,h:d-b});
+/* Stair with two flights: storey height gives the risers, 28 cm treads. */
+const stairOf=c=>{const n=2*Math.ceil(c.h/.185/2),tr=n/2-1;return{n,tr,len:2*Math.max(1,c.sw)+tr*.28,wid:2*c.sw+.1}};
+/* The core. Its outer rectangle, and inside it: landing, lift shaft, stair and, if asked for, a fire lobby. */
+function hub(q){const c=q.core,p=q.t.p,s=stairOf(c),st=c.st,LX=c.lw+2*c.lt,LY=c.ld+2*c.lt,lob=c.lob?1.5+st:0,o={doors:[]};
+  if(c.k==='face'){const w=Math.max(s.len+2*st+lob,LX+2*(p+1.2)),h=2*st+s.wid+c.la+Math.max(LY,1.2+p),x=c.cx-w/2,y=c.cy-h/2,yl=y+2*st+s.wid,lx=c.cx-LX/2;
+    Object.assign(o,{x,y,w,h});if(lob)o.lobby={x:x+st,y:y+st,w:1.5,h:s.wid};o.stair={x:x+st+lob,y:y+st,w:w-2*st-lob,h:s.wid};
+    o.land=[box(x+p,yl,x+w-p,yl+c.la),box(x+p,yl,lx,y+h-p),box(lx+LX,yl,x+w-p,y+h-p)];o.lift={x:lx+c.lt,y:yl+c.la+c.lt,w:c.lw,h:c.ld};o.yl=yl}
+  else{const w=s.len+2*st+lob-st+LX,top=Math.max(2*st+s.wid,LY),h=top+c.la+p,x=c.cx-w/2,y=c.cy-h/2,yl=y+top,lx=x+w-LX;
+    Object.assign(o,{x,y,w,h});if(lob)o.lobby={x:x+st,y:y+st,w:1.5,h:top-2*st};o.stair={x:x+st+lob,y:y+st,w:lx-x-st-lob,h:top-2*st};
+    o.land=[box(x+p,yl,x+w-p,yl+c.la)];if(top-LY>.01)o.land.push(box(lx,y+LY,x+w-p,yl+c.la));o.lift={x:lx+c.lt,y:y+c.lt,w:c.lw,h:c.ld};o.yl=yl}
+  /* doors: stair or lobby off the landing, lobby to stair, lift */
+  const dw=.9,sy=o.stair.y+o.stair.h,sx=o.stair.x+.06;
+  if(o.lobby){const l=o.lobby;o.doors.push({x:l.x+(l.w-dw)/2,y:sy,w:dw,h:st,ax:'y'},{x:l.x+l.w,y:l.y+.12,w:st,h:dw,ax:'x'})}else o.doors.push({x:sx,y:sy,w:dw,h:st,ax:'y'});
+  o.ldoor={x:o.lift.x+o.lift.w/2-.45,y:c.k==='face'?o.lift.y-c.lt:o.lift.y+o.lift.h,w:.9,h:c.lt,in:c.k==='face'?1:-1};
+  /* where apartments can open onto the landing */
+  const e=1e-6,ys=o.land.filter(z=>Math.abs(z.x-o.x-p)<e),ye=o.land.filter(z=>Math.abs(z.x+z.w-o.x-o.w+p)<e),yb=o.land.filter(z=>Math.abs(z.y+z.h-o.y-o.h+p)<e),lo=(l)=>Math.min(...l.map(z=>z.y)),hi=l=>Math.max(...l.map(z=>z.y+z.h));
+  o.con=[{v:1,at:o.x,d:1,a:lo(ys),b:hi(ys)},{v:1,at:o.x+o.w,d:-1,a:lo(ye),b:hi(ye)},...yb.filter((z,i)=>!yb.some((k,j)=>j!==i&&k.x<=z.x+e&&k.x+k.w>=z.x+z.w-e)).map(z=>({v:0,at:o.y+o.h,d:-1,a:z.x,b:z.x+z.w}))];
+  return o}
+/* Standard positions of the party walls around a core. */
+function walls0(q){if(gal(q)){wallsG(q);return}const H=hub(q),p=q.t.p,[x0,,x1]=q.b,c=H.x+H.w/2;q.x={t:c,b:c,l:STEP5(H.x-(H.x-x0)*.29),r:STEP5(H.x+H.w+(x1-H.x-H.w)*.29)};wallsM(q,H)}
+const wallsM=(q,H)=>{const m=q.n===3?H.y+H.h-q.t.p/2:q.core.k==='face'?H.yl+1.35:q.n===5?H.yl+q.core.la/2:H.y+H.h-q.t.p/2;q.m={l:m,r:m}};
+/* Clear floor of each apartment, as rectangles. */
+function regions(q,H){const p=q.t.p,h=p/2,t=k=>q.t[q.w[k]],[a,b,c,d]=q.b,x0=a+t('W'),y0=b+t('N'),x1=c-t('E'),y1=d-t('S'),L=H.x,R1=H.x+H.w,T=H.y,D=H.y+H.h,o={},m=q.m,X1=q.x,big=(u,v)=>u>v+1e-6;
+  const low=(xl,xr)=>{const u=xl-h,v=xr+h;o.BL=big(u,L)?[box(x0,m.l+h,L,y1),box(x0,D,u,y1)]:[box(x0,m.l+h,u,y1),box(x0,m.l+h,L,D-p)];o.BR=big(R1,v)?[box(R1,m.r+h,x1,y1),box(v,D,x1,y1)]:[box(v,m.r+h,x1,y1),box(R1,m.r+h,x1,D-p)]};
+  if(q.n===2){const u=X1.t-h,v=X1.t+h;o.L=[box(x0,y0,L,y1),box(x0,y0,u,T),box(x0,D,u,y1)];o.R=[box(R1,y0,x1,y1),box(v,y0,x1,T),box(v,D,x1,y1)];return o}
+  {const u=X1.t-h,v=X1.t+h;o.TL=big(u,L)?[box(x0,y0,L,m.l-h),box(x0,y0,u,T)]:[box(x0,y0,u,m.l-h),box(x0,T+p,L,m.l-h)];o.TR=big(R1,v)?[box(R1,y0,x1,m.r-h),box(v,y0,x1,T)]:[box(v,y0,x1,m.r-h),box(R1,T+p,x1,m.r-h)]}
+  if(q.n===3)o.B=[box(x0,m.l+h,L,y1),box(R1,m.r+h,x1,y1),box(x0,D,x1,y1)];
+  else if(q.n===4)low(X1.b,X1.b);else{low(X1.l,X1.r);o.BM=[box(X1.l+h,D,X1.r-h,y1)]}
+  return o}
+/* Largest rectangles, bounding box and notch of a shape made of rectangles. Null if it has more than one notch. */
+function shape(l){if(l.some(z=>z.w<1.24||z.h<1.24))return null;const u=a=>[...new Set(a.map(v=>+v.toFixed(5)))].sort((p,q)=>p-q),xs=u(l.flatMap(z=>[z.x,z.x+z.w])),ys=u(l.flatMap(z=>[z.y,z.y+z.h])),e=1e-4;let area=0,no=[];
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){const c=box(xs[i],ys[j],xs[i+1],ys[j+1]),x=c.x+c.w/2,y=c.y+c.h/2;l.some(z=>x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h)?area+=c.w*c.h:c.w>e&&c.h>e&&no.push(c)}
+  const bb=box(xs[0],ys[0],xs.at(-1),ys.at(-1));if(!no.length)return{bb,area,v:null,reg:[bb]};
+  const v=box(Math.min(...no.map(c=>c.x)),Math.min(...no.map(c=>c.y)),Math.max(...no.map(c=>c.x+c.w)),Math.max(...no.map(c=>c.y+c.h)));
+  if(Math.abs(v.w*v.h-sum(no.map(c=>c.w*c.h)))>.001||Math.min(v.w,v.h)<.8)return null;
+  const reg=[box(bb.x,bb.y,v.x,bb.y+bb.h),box(v.x+v.w,bb.y,bb.x+bb.w,bb.y+bb.h),box(bb.x,bb.y,bb.x+bb.w,v.y),box(bb.x,v.y+v.h,bb.x+bb.w,bb.y+bb.h)].filter(z=>z.w>e&&z.h>e);if(reg.length>2&&Math.min(v.w,v.h)<1.6)return null;return{bb,area,v,reg}}
+const areaOf=reg=>shape(reg)?.area||0;
+/* All of it at once; null when the floor is not possible. */
+function plan(q){const o=plan0(q);if(o)for(const k of slots(q))if(q.u?.[k]?.keep&&o.u[k]&&shapeSig(o.u[k])!==q.u[k].keep)return null;return o}
+function plan0(q){if(gal(q))return planG(q);const H=hub(q),[a,b,c,d]=q.b,p=q.t.p,rg=regions(q,H),out={H,u:{}};
+  if(H.x-a<2.6||H.y-b<2.6||c-H.x-H.w<2.6||d-H.y-H.h<2.6)return null;
+  if(q.n>2&&[q.m.l,q.m.r].some(m=>m<H.y+p/2-1e-6||m>H.y+H.h-p/2+1e-6))return null;
+  if(q.n===2&&(q.x.t<H.x+.5||q.x.t>H.x+H.w-.5))return null;
+  for(const k of slots(q)){const s=shape(rg[k]);if(!s||s.area<22)return null;
+    s.con=H.con.flatMap(z=>{const hit=s.reg.map(r=>{const e=z.v?(z.d>0?r.x+r.w:r.x):(z.d>0?r.y+r.h:r.y);if(Math.abs(e-z.at)>1e-4)return null;const u=Math.max(z.a,z.v?r.y:r.x),v=Math.min(z.b,z.v?r.y+r.h:r.x+r.w);return v-u>.98?{...z,a:u,b:v,t:p}:null}).filter(Boolean).sort((u,v)=>v.b-v.a-u.b+u.a);return hit.slice(0,1)});
+    if(!s.con.length)return null;out.u[k]=s}
+  return out}
+/* What apartment k gets from the floor; i = thickness of its interior walls. */
+function frameOf(k,i=.1){const s=(G||(G=plan(B))).u[k],q=B.b,t={...B.t,i},e=1e-4,{bb,v}=s,tt=z=>B.t[B.w[z]];
+  const w={W:Math.abs(bb.x-q[0]-tt('W'))<e?B.w.W:'p',N:Math.abs(bb.y-q[1]-tt('N'))<e?B.w.N:'p',E:Math.abs(bb.x+bb.w-q[2]+tt('E'))<e?B.w.E:'p',S:Math.abs(bb.y+bb.h-q[3]+tt('S'))<e?B.w.S:'p'},g=z=>t[w[z]];
+  const n=v?[{id:'v0',type:'void',name:'Core',...box(v.x>bb.x+e?v.x+i:v.x,v.y>bb.y+e?v.y+i:v.y,v.x+v.w<bb.x+bb.w-e?v.x+v.w-i:v.x+v.w,v.y+v.h<bb.y+bb.h-e?v.y+v.h-i:v.y+v.h)}]:[];
+  return{t,w,c:[bb.x-g('W'),bb.y-g('N'),bb.x+bb.w+g('E'),bb.y+bb.h+g('S')],v:n,ent:s.con,reg:s.reg}}
+/* Rooms an apartment starts with, by size. */
+const PROG=[[150,['lk','bed1','bed','bed','bed','bath','bath','ent','hall']],[80,['lk','bed1','bed','bed','bath','bath','ent','hall']],[56,['lk','bed1','bed','bath','ent','hall']],[40,['lk','bed1','bath','ent']],[0,['lk','bath','ent']]];
+/* any apartment around a corner of the core gets a corridor; a U-shaped one gets two, to reach both arms */
+function program(level,k){const S0=S,r=[],u=k&&G.u[k].reg.length>2,v=k&&G.u[k].v;S={r};for(const t of[...PROG[level][1],...(u?PROG[level][1].includes('hall')?['hall']:['hall','hall']:v&&!PROG[level][1].includes('hall')?['hall']:[])]){r.push({id:'r'+(r.length+1),type:t,name:autoName(t)})}S=S0;return r}
+const levelOf=a=>PROG.findIndex(z=>a>=z[0]);
+const beds=k=>{const s=B.u[k]?.S,l=s?s.r:program(levelOf(G.u[k].area),k),n=l.filter(q=>q.type==='bed'||q.type==='bed1').length;return n?n+(n>1?' bedrooms':' bedroom'):'Studio'};
+/* Refit the apartments that already have rooms after the floor changed. One that can no longer follow its outline is laid out again when it is opened. */
+function refit(){G=plan(B);const s0=S,c0=cur,r0=R,p0=P,m0=misfit,n0=note;for(const k of slots(B)){const u=B.u[k]??={name:null,S:null};if(!u.S)continue;S=u.S;cur=k;Object.assign(S,frameOf(k,S.t.i));u.bad=0;
+    const has=JSON.stringify(S.g).includes('"v0"');if(has!==!!S.v.length){u.stale=true;continue}
+    solve();u.stale=misfit||!doorOk(R[entryId()]);if(!u.stale){V=access(R,typesOf());u.bad=problems().length}}
+  for(const k in B.u)if(!slots(B).includes(k))delete B.u[k];S=s0;cur=c0;R=r0;P=p0;misfit=m0;note=n0;built=''}
+/* Try a change to the floor; go as far towards it as the floor allows. fn(d) changes B for a fraction d. */
+function attempt(fn,limit){const base=JSON.stringify(B),go=d=>{B=JSON.parse(base);fn(d);return!!plan(B)};if(go(1))return true;let a=0,b=1;for(let i=0;i<9;i++){const m=(a+b)/2;go(m)?a=m:b=m}
+  if(!go(a))B=JSON.parse(base);note=(limit||'That is as far as it goes: every apartment needs its own door onto the landing and enough width.')+(anyLock()?' Locked apartments keep their outline.':'');return a>.02}
+/* Keep the party walls in the same relation to the core and the facades. */
+function carry(fn){const H=hub(B),b=[...B.b];fn();const N=hub(B),n=B.b,go=(v,o0,h0,hw,o1,n0,k0,kw,n1)=>v<=h0?n0+(v-o0)*(k0-n0)/(h0-o0):v<=h0+hw?k0+(v-h0)*kw/hw:k0+kw+(v-h0-hw)*(n1-k0-kw)/(o1-h0-hw);
+  for(const k in B.x)B.x[k]=n[0]+STEP5(go(B.x[k],b[0],H.x,H.w,b[2],n[0],N.x,N.w,n[2])-n[0]);for(const k in B.m)B.m[k]=B.core.k==='side'?B.m[k]-(H.y+H.h)+N.y+N.h:B.m[k]-H.yl+N.yl}
+/* Change something about the core or the walls. If the party walls no longer work, put them back in their standard places. */
+function change(fn){const base=JSON.stringify(B);if(gal(B)){carryG(fn);if(plan(B))return true;wallsG(B);if(plan(B)){note='The party walls went back to their standard places to make this fit.';return true}B=JSON.parse(base);note='That does not fit on this floor. Make the building longer or use fewer apartments.';return false}carry(fn);if(plan(B))return true;const now=JSON.stringify(B);wallsM(B,hub(B));if(plan(B))return true;walls0(B);if(plan(B)){note='The party walls went back to their standard places to make this fit.';return true}
+  if(widen())return true;
+  B=JSON.parse(base);note='That does not fit on this floor. Make the building larger or use fewer apartments.'+(anyLock()?' Locked apartments keep their outline.':'');return false}
+/* With the stair beside the lift, five apartments only reach the landing if two doors fit at each end of it. */
+function widen(){if(gal(B))return false;if(B.core.k!=='side'||B.n!==5||B.core.la>=2.75)return false;B.core.la=2.75;walls0(B);if(!plan(B))return false;note='The landing is now 2,75 m wide, so that all five apartments can reach it.';return true}
+const STEP5=v=>Math.round(v/STEP)*STEP;
+function setWall(id,v){const H=hub(B),h=B.t.p/2,ax=id[0],al=ax==='x'?[H.x+h,H.x+H.w-h]:[H.y+H.h-h];const near=al.find(z=>Math.abs(z-v)<(ax==='m'?.7:.5));v=near??v;const o=B[ax][id[1]];
+  if(ax==='m'&&B.n===3)B.m={l:v,r:v};else B[ax][id[1]]=v;return v-o}
+const moveW=(id,to)=>{const from=B[id[0]][id[1]];attempt(d=>setWall(id,d===1?to:STEP5(from+(to-from)*d)))};
+const moveCore=(x,y)=>{const{cx,cy}=B.core;attempt(d=>carry(()=>{B.core.cx=d===1?x:cx+STEP5((x-cx)*d);B.core.cy=d===1?y:cy+STEP5((y-cy)*d)}),'The core stays at least 2,60 m from the facade, and every apartment needs its own door onto the landing.')};
+const setSide=(i,v)=>{const o=B.b[i],s=(i>1?1:-1),j=i>1?i-2:i+2;if(Math.abs(v-B.b[j])>80){v=B.b[j]+s*80;note='Prototype limit: 80 m.'}const lim=note;if(gal(B)){attempt(d=>carryG(()=>{B.b[i]=d===1?v:o+STEP5((v-o)*d)}),'That is as small as this floor can get with these apartments.');note=note||lim;return}attempt(d=>carry(()=>{const a=B.b[i%2],b=B.b[i%2+2],k=i%2?'cy':'cx',u=(B.core[k]-a)/(b-a);B.b[i]=d===1?v:o+STEP5((v-o)*d);B.core[k]=STEP5(B.b[i%2]+u*(B.b[i%2+2]-B.b[i%2]))}),'That is as small as this floor can get with this core and these apartments.');note=note||lim};
+
+/* ---- drawing ---- */
+const lineIds=()=>B.n===2?['xt']:B.n===3?['xt','ml']:B.n===4?['xt','xb','ml','mr']:['xt','xl','xr','ml','mr'];
+/* the stretches of party wall that each line stands for */
+function wallRects(){const H=G.H,p=B.t.p,h=p/2,[a,b,c,d]=B.b,o=[];for(const id of lineIds()){const v=B[id[0]][id[1]];
+    if(id[0]==='x'){if(id==='xt')o.push({id,ax:'x',x:v-h,y:b,w:p,h:H.y-b+p});if(id!=='xt'||B.n===2)o.push({id,ax:'x',x:v-h,y:H.y+H.h-p,w:p,h:d-H.y-H.h+p})}
+    else{if(id==='ml')o.push({id,ax:'y',x:a,y:v-h,w:H.x-a+p,h:p});if(id==='mr'||B.n===3)o.push({id,ax:'y',x:H.x+H.w-p,y:v-h,w:c-H.x-H.w+p,h:p})}}return o}
+const thin=(a,b,c,d,w=.8)=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="var(--ink)" stroke-width="${w}"/>`;
+function drawHub(H,solid){const c=B.core,s=stairOf(c),z=H.stair,o=[solid?rect(H.x,H.y,H.w,H.h,'fill:var(--ink)'):''];
+  for(const q of[...H.land,z,H.lift,H.lobby].filter(Boolean))o.push(rect(q.x,q.y,q.w,q.h,BG));
+  for(const d of H.doors)o.push(rect(d.x,d.y,d.w,d.h,BG)+(d.ax==='y'?door(d.x,d.y,d.x,d.y-d.w*.98,d.x+d.w,d.y):door(d.x+d.w,d.y+d.h,d.x+d.w+d.h*.98,d.y+d.h,d.x+d.w,d.y)));
+  /* treads: half flight up on one side, half flight down on the other */
+  const run=s.tr*.28,x0=z.x+(z.w-run)/2,ym=z.y+z.h/2;
+  for(let i=0;i<=s.tr;i++)o.push(thin(x0+i*.28,z.y,x0+i*.28,ym-.05)+thin(x0+i*.28,ym+.05,x0+i*.28,z.y+z.h));
+  o.push(rect(x0,ym-.05,run,.1,'fill:var(--bg);stroke:var(--ink);stroke-width:.8'));
+  const ya=z.y+z.h*.76,ax=X(x0+run+.35),ay=Y(ya);o.push(`<circle cx="${X(x0-.12)}" cy="${ay}" r="2.2" fill="var(--ink)"/>`+thin(x0-.12,ya,x0+run+.35,ya,1)+`<path d="M${ax-6} ${ay-3.5}L${ax} ${ay}L${ax-6} ${ay+3.5}" fill="none" stroke="var(--ink)"/>`);
+  /* lift car and doors */
+  const L=H.lift,cw=L.w-.5,cd=Math.max(.8,L.h-.3),cx=L.x+(L.w-cw)/2,cy=H.ldoor.in>0?L.y+.06:L.y+L.h-.06-cd;
+  o.push(rect(cx,cy,cw,cd,'fill:none;stroke:var(--ink);stroke-width:1.1')+thin(cx,cy,cx+cw,cy+cd)+thin(cx+cw,cy,cx,cy+cd));
+  const q=H.ldoor;o.push(rect(q.x,q.y,q.w,q.h,BG)+thin(q.x,q.y+q.h*.38,q.x+q.w*.56,q.y+q.h*.38,1.6)+thin(q.x+q.w*.44,q.y+q.h*.62,q.x+q.w,q.y+q.h*.62,1.6));
+  return o.join('')}
+/* Small coloured plan of the floor; the open apartment is outlined. */
+function keyPlan(on){const v=view,[a,b,c,d]=B.b,s=Math.min(300/(c-a),240/(d-b)),T=(q,st,x='')=>`<rect x="${(q.x-a)*s}" y="${(q.y-b)*s}" width="${q.w*s}" height="${q.h*s}" style="${st}" ${x}/>`,H=G.H;
+  return`<svg id="key" viewBox="0 0 ${(c-a)*s} ${(d-b)*s}" style="max-width:${(c-a)*s}px" role="group" aria-label="Apartments on this floor"><rect width="${(c-a)*s}" height="${(d-b)*s}" fill="var(--ink)"/>${H.land.map(q=>T(q,BG)).join('')}${slots(B).map((k,i)=>{const u=G.u[k],m=u.reg.reduce((x,y)=>y.w*y.h>x.w*x.h?y:x);
+    return`<g data-go="${k}" role="button" tabindex="0" aria-label="Open ${esc(unitName(k))}" class="${k===on?'on':''}">${u.reg.map(q=>T(q,BG)).join('')}<g opacity="${k===on?1:.45}">${u.reg.map(q=>T(q,`fill:${colour(k)}`)).join('')}</g><text x="${(m.x+m.w/2-a)*s}" y="${(m.y+m.h/2-b)*s+6}" text-anchor="middle">${i+1}</text></g>`}).join('')}</svg><p class="note">Click another apartment to go straight to it.</p>${on?`<button id="lockb" class="full" aria-pressed="${!!B.u[on]?.keep}">${B.u[on]?.keep?'Outline locked: click to unlock':'Lock this outline'}</button>`:''}`}
+function frameFloor(force){const W=svg.clientWidth,H=svg.clientHeight,[a,b,c,d]=extB(B);if(!W||!H)return;if(!force&&view?.user&&view.W===W&&view.H===H&&view.mk==='floor')return;const l=92,rt=62,t=66,bt=92,s=Math.min((W-l-rt)/(c-a),(H-t-bt)/(d-b));
+  if(!force&&view&&view.W===W&&view.H===H&&view.mk==='floor'){const v=view;if(v.ox+a*v.s>l-30&&v.oy+b*v.s>t-20&&v.ox+c*v.s<W-rt+24&&v.oy+d*v.s<H-bt+20&&v.s>s*.7)return}
+  view={W,H,s,mk:'floor',ox:l+(W-l-rt-s*(c-a))/2-a*s,oy:t+(H-t-bt-s*(d-b))/2-b*s}}
+/* windows and front door of an apartment, from its own plan */
+function outside(k){const u=B.u[k];if(!u.S||u.stale){const z=[...G.u[k].con].sort((p,q)=>q.b-q.a-p.b+p.a)[0];return frontDoor(z,1.2)}
+  const s0=S,c0=cur,r0=R,p0=P,m0=misfit;S=u.S;cur=k;solve();let o='';for(const z of allWins()){const q=winRect(z);o+=rect(q.x,q.y,q.w,q.h,BG)+(q.ax==='x'?[0,.5,1].map(n=>thin(q.x+q.w*n,q.y,q.x+q.w*n,q.y+q.h)):[0,.5,1].map(n=>thin(q.x,q.y+q.h*n,q.x+q.w,q.y+q.h*n))).join('')}
+  const e=doorAt(R[entryId()]);if(e)o+=frontDoor(e,1.2);S=s0;cur=c0;R=r0;P=p0;misfit=m0;return o}
+function drawFloor(){const[a,b,c,d]=B.b,H=G.H,eb=extB(B);let o=rect(a,b,c-a,d-b,'fill:var(--ink)'),D='',t='';
+  for(const k of slots(B))for(const q of G.u[k].reg)o+=rect(q.x,q.y,q.w,q.h,`fill:${colour(k)}`);
+  o+=drawAccess();for(const k of slots(B))o+=outside(k);built='';
+  for(const k of slots(B)){const u=G.u[k],m=u.reg.reduce((x,y)=>Math.min(y.w,y.h*1.6)*y.w*y.h>Math.min(x.w,x.h*1.6)*x.w*x.h?y:x),x=X(m.x+m.w/2),y=Y(m.y+m.h/2),pw=m.w*view.s;
+    const ph=m.h*view.s,nm=unitName(k),full=nm.length*10.4<pw-8,n=full?nm:String(slots(B).indexOf(k)+1),B1='font-weight="700" style="font-size:17px"';
+    if(ph>74)o+=txt(x,y-14,esc(n),B1)+txt(x,y+7,f(u.area,1)+' m²'+(B.u[k]?.keep?' · locked':''),'style="font-size:15px"')+(pw>96?txt(x,y+27,beds(k),'style="font-size:15px"'):'');else if(ph>44)o+=txt(x,y-3,esc(n),B1)+txt(x,y+16,f(u.area,1)+' m²'+(B.u[k]?.keep?' · locked':''),'style="font-size:14px"');else o+=txt(x,y+6,esc(n),B1)}
+  if(gal(B)){const r=H.land[0],vt=r.h>r.w;if((vt?r.h:r.w)*view.s>160)o+=txt(0,0,B.acc==='ext'?'Gallery':'Corridor',`transform="translate(${X(vt?r.x+r.w/2:r.x+r.w*.18)} ${Y(vt?r.y+r.h*.18:r.y+r.h/2)+(vt?0:5)})${vt?' rotate(-90)':''}" style="font-size:13px;fill:var(--mut)"`)}
+  else{const la=H.land[0];if(la.w*view.s>70)o+=txt(X(H.x+H.w/2),Y(la.y+la.h/2)+5,'Landing');if(H.lobby&&H.lobby.w*view.s>44)o+=txt(X(H.lobby.x+H.lobby.w/2),Y(H.lobby.y+H.lobby.h*.62)+5,'Lobby','style="font-size:13px"')}
+  const tick=(x,y)=>`<line x1="${x-5}" y1="${y+5}" x2="${x+5}" y2="${y-5}" stroke="var(--ink)" stroke-width="1.8"/>`,ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)"/>`;
+  /* where the party walls meet each facade, to their centre lines */
+  const row=(k,ids)=>{const v=k==='W'||k==='E',q={N:Y(b)-24,S:Y(d)+24,W:X(a)-24,E:X(c)+24}[k],T=v?Y:X,e=[v?b:a,...ids.map(i=>B[i[0]][i[1]]),v?d:c],w0={N:Y(b)-5,S:Y(d)+5,W:X(a)-5,E:X(c)+5}[k],w1=q+(k==='N'||k==='W'?-5:5);if(!ids.length)return;
+    o+=v?ln(q,T(e[0]),q,T(e.at(-1))):ln(T(e[0]),q,T(e.at(-1)),q);for(const z of e)o+=v?ln(w0,T(z),w1,T(z))+tick(q,T(z)):ln(T(z),w0,T(z),w1)+tick(T(z),q);
+    for(let j=0;j<e.length-1;j++){const m=T((e[j]+e[j+1])/2),id=`q:${k}:${j}`;D+=v?num(k==='W'?q-7:q+16,m,e[j+1]-e[j],id,{rot:-90}):num(m,k==='N'?q-7:q+17,e[j+1]-e[j],id)}};
+  if(!gal(B))for(const k of'NSWE')row(k,rowIds(k));
+  else G.F.strips.forEach((z,si)=>{const k=G.F.Hz?(z.s>0?'S':'N'):(z.s>0?'E':'W'),v=!G.F.Hz,q={N:Y(b)-24,S:Y(d)+24,W:X(a)-24,E:X(c)+24}[k],T=v?Y:X,l=gbnds(si),e=l.map(z=>z.x),w0={N:Y(b)-5,S:Y(d)+5,W:X(a)-5,E:X(c)+5}[k],w1=q+(k==='N'||k==='W'?-5:5);
+    o+=v?ln(q,T(e[0]),q,T(e.at(-1))):ln(T(e[0]),q,T(e.at(-1)),q);for(const z of e)o+=v?ln(w0,T(z),w1,T(z))+tick(q,T(z)):ln(T(z),w0,T(z),w1)+tick(T(z),q);
+    for(let j=0;j<e.length-1;j++){const m=T((e[j]+e[j+1])/2),len=e[j+1]-e[j],at=v?[k==='W'?q-7:q+16,m]:[m,k==='N'?q-7:q+17];
+      if(l[j].k==='cs')o+=v?txt(0,0,f(len),`transform="translate(${at[0]} ${at[1]}) rotate(-90)" style="fill:var(--mut)"`):txt(at[0],at[1],f(len),'style="fill:var(--mut)"');else D+=v?num(at[0],at[1],len,`q:${si}:${j}`,{rot:-90}):num(at[0],at[1],len,`q:${si}:${j}`)}});
+  const yy=Y(eb[3])+62,xx=X(eb[0])-60;o+=ln(X(a),yy,X(c),yy)+ln(X(a),yy-8,X(a),yy+6)+ln(X(c),yy-8,X(c),yy+6)+tick(X(a),yy)+tick(X(c),yy);D+=num(X((a+c)/2),yy+18,c-a,'o:x');
+  o+=ln(xx,Y(b),xx,Y(d))+ln(xx-6,Y(b),xx+8,Y(b))+ln(xx-6,Y(d),xx+8,Y(d))+tick(xx,Y(b))+tick(xx,Y(d));D+=num(xx-8,Y((b+d)/2),d-b,'o:y',{rot:-90});
+  o+=txt(X((a+c)/2),Y(eb[1])-60,'Courtyard','style="fill:var(--mut)"')+txt(X(c)-22,yy+18,'Street','style="fill:var(--mut)"');
+  if(sel==='core')t+=rect(H.x,H.y,H.w,H.h,'fill:none;stroke:var(--sel);stroke-width:3');for(const w of floorWalls())if(w.id===sel)t+=rect(w.x,w.y,w.w,w.h,'fill:var(--sel);fill-opacity:.55;stroke:var(--sel);stroke-width:2');
+  $('draw').innerHTML=o;$('top').innerHTML=t;$('dims').innerHTML=D;
+  const act=document.activeElement?.dataset?.id;
+  $('hits').innerHTML=slots(B).map(k=>`<g>${G.u[k].reg.map((q,i)=>`<rect class="unit" data-id="${k}" ${i?'':`tabindex="0" role="button" aria-label="Open ${esc(unitName(k))}"`} x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*view.s}" height="${q.h*view.s}"/>`).join('')}</g>`).join('')
+    +`<rect class="core" data-id="core" data-w="1" tabindex="0" role="button" aria-label="Core: move" x="${X(H.x)}" y="${Y(H.y)}" width="${H.w*view.s}" height="${H.h*view.s}"/>`
+    +floorWalls().map(w=>{const g=22,x=X(w.x),y=Y(w.y),W=w.w*view.s,h=w.h*view.s,v=w.ax==='x';return`<rect class="${w.ax}" data-id="${w.id}" data-w="1" tabindex="0" role="button" aria-label="${floorName(w.id)}" x="${v&&W<g?x-(g-W)/2:x}" y="${!v&&h<g?y-(g-h)/2:y}" width="${v?Math.max(W,g):W}" height="${v?h:Math.max(h,g)}"/>`}).join('');
+  if(act)$('hits').querySelector(`[data-id="${act}"]`)?.focus()}
+const floorWalls=()=>{const[a,b,c,d]=B.b,t=k=>B.t[B.w[k]];return[...(gal(B)?galWalls():wallRects()),{id:'0',ax:'x',x:a,y:b,w:t('W'),h:d-b},{id:'2',ax:'x',x:c-t('E'),y:b,w:t('E'),h:d-b},{id:'1',ax:'y',x:a,y:b,w:c-a,h:t('N')},{id:'3',ax:'y',x:a,y:d-t('S'),w:c-a,h:t('S')}]};
+const SIDE=['W','N','E','S'],floorName=id=>SIDE[id]?WN[SIDE[id]]:'Party wall';
+const rowIds=k=>k==='N'?['xt']:k==='S'?(B.n===2?['xt']:B.n===3?[]:B.n===4?['xb']:['xl','xr']):B.n===2?[]:k==='W'?['ml']:[B.n===3?'ml':'mr'];
+/* ---- panel ---- */
+const CORES=[['face',false,'Stair facing lift'],['face',true,'Facing, with fire lobby'],['side',false,'Stair beside lift'],['side',true,'Beside, with fire lobby']];
+const pick=(k,lob)=>{const v0=view,b0=B,q=copy(B);q.core={...q.core,k,lob,cx:0,cy:0};B=q;const H=hub(q);view={ox:-H.x*30,oy:-H.y*30,s:30};const o=`<svg viewBox="-4 -4 ${H.w*30+8} ${H.h*30+8}" aria-hidden="true">${drawHub(H,true)}</svg>`;B=b0;view=v0;return o};
+function panelFloor(){if(gal(B))return panelGal();const act=document.activeElement?.id,c=B.core,H=G.H,[x0,y0,x1,y1]=B.b,s=stairOf(c),F=(id,l,v,n=2)=>`<div class="f two">${inp(id,l,f(v,n))}</div>`,built0=(x1-x0)*(y1-y0),use=sum(slots(B).map(k=>G.u[k].area)),ev=(c.fl-1)*c.h,riser=c.h/s.n;
+  let h=`<section><h2>Apartments</h2>${slots(B).map(k=>{const u=B.u[k],t=u.stale?['Shape changed: new layout when you open it','bad']:u.bad?[beds(k)+', check inside','bad']:[beds(k)+(G.u[k].v?', L-shaped':''),''];if(G.u[k].v&&!t[1]&&G.u[k].reg.length>2)t[0]=t[0].replace('L-shaped','U-shaped');
+    return`<div class="ur"><button class="urow" data-go="${k}"><i style="background:${colour(k)}"></i><span><b>${esc(unitName(k))}</b><small class="${t[1]}">${t[0]}</small></span><span>${f(G.u[k].area,1)} m²</span></button><button class="lkb" data-lk="${k}" aria-pressed="${!!B.u[k]?.keep}" aria-label="${B.u[k]?.keep?'Unlock':'Lock'} the outline of ${esc(unitName(k))}" title="${B.u[k]?.keep?'Outline locked':'Lock outline'}">${LOCKI(!!B.u[k]?.keep)}</button></div>`}).join('')}
+    ${ACCESS()}<p class="sub">Apartments on this floor</p><div class="four">${[2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${B.n===n}">${n}</button>`).join('')}</div></section>`;
+  if(SIDE[sel])h+=`<section><h2>${floorName(sel)}</h2><div class="seg"><button data-ft="f" aria-pressed="${B.w[SIDE[sel]]==='f'}">Facade</button><button data-ft="p" aria-pressed="${B.w[SIDE[sel]]==='p'}">Party wall</button></div><p class="note">A party wall has no windows.</p></section>`;
+  h+=`<section><h2>Core</h2><div class="cores">${CORES.map(([k,l,n],i)=>`<button data-core="${i}" aria-pressed="${c.k===k&&c.lob===l}">${pick(k,l)}${n}</button>`).join('')}</div>
+    <p class="note">Drag the core on the plan to move it.</p>
+    <p class="sub">Lift</p>${F('B-lw','Shaft width (m)',c.lw)}${F('B-ld','Shaft depth (m)',c.ld)}${F('B-lt','Concrete walls (m)',c.lt)}
+    <p class="sub">Stair and landing</p>${F('B-sw','Flight width (m)',c.sw)}${F('B-st','Stair walls (m)',c.st)}${F('B-la','Landing width (m)',c.la)}${F('B-h','Floor to floor (m)',c.h)}<div class="f two">${inp('B-fl','Storeys',c.fl)}</div>
+    <p class="note">${s.n} risers of ${f(riser*100,1)} cm, treads of 28 cm.</p>
+    <p class="note" ${ev>28&&!c.lob?'style="color:var(--bad)"':''}>Evacuation height about ${f(ev,1)} m. ${ev<=14?'DB-SI allows an open stair up to 14 m.':ev<=28?'DB-SI asks for a protected stair between 14 and 28 m. A fire lobby is not compulsory.':'Above 28 m, DB-SI asks for a specially protected stair, normally with a fire lobby.'}</p>
+    <p class="sub">Position of the core</p>${F('B-px','From west facade (m)',H.x-x0)}${F('B-py','From north facade (m)',H.y-y0)}<button id="mid" class="full">Centre the core</button></section>
+    <section><h2>Building</h2>${F('B-bx','Width (m)',x1-x0)}${F('B-by','Depth (m)',y1-y0)}<p class="sub">Wall thickness</p>${F('B-tf','Facade (m)',B.t.f)}${F('B-tp','Party wall (m)',B.t.p)}</section>
+    <section><h2>Areas</h2><p class="tot"><span>Built</span><span>${f(built0,1)} m²</span></p><p class="tot"><span>Usable, apartments</span><span>${f(use,1)} m²</span></p><p class="tot"><span>Core and landing</span><span>${f(H.w*H.h,1)} m²</span></p><p class="tot"><b>Usable / built</b><b>${f(use/built0*100,1)} %</b></p></section>`;
+  $('pf').innerHTML=h.replace('</section>','</section><section id="fls">'+flHTML()+'</section>');$('lay').textContent='';$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;if(act&&$(act)&&document.activeElement!==$(act))$(act).focus()}
+function head(){const t=$('ttl');if(SOLO){t.textContent='Renovation planner';t.className='';return}t.textContent=cur?unitName(cur):'Floor plan fitting';t.className=cur?'tag':'';t.style.setProperty('--u',cur?colour(cur):'none')}
+const save=()=>{try{SOLO?localStorage.setItem(SKEY,JSON.stringify(S)):localStorage.setItem(KEY,JSON.stringify(B))}catch{}};
+function renderFloor(force){head();refit();if(!drag)frameFloor(force);if(!view)return;drawFloor();panelFloor();{const i=flIndex();$('flay').textContent=i>=0?`Layout ${i+1} of ${FL.list.length}`:''}hitsFor='';const m=$('msg');m.className=note?'bad':'';m.textContent=note||'Click an apartment to go inside. Drag the core, a party wall or the facade to change the floor.';save()}
+function actFloor(fn){const b=JSON.stringify(B);fn();if(JSON.stringify(B)!==b){undo.push(b);redo=[]}render()}
+/* ---- actions ---- */
+function clickFloor(b){note='';if(b.dataset.lk){toggleLock(b.dataset.lk);return}if(b.dataset.fl!=null){const z=FL.list[+b.dataset.fl];actFloor(()=>flPut(B,z.p));return}if(b.id==='flsearch'){flFind();render();return}if(b.dataset.acc){if(anyLock()){note=LOCKMSG;render();return}actFloor(()=>{const base=JSON.stringify(B);if(!setAcc(b.dataset.acc)){B=JSON.parse(base);note='This access does not fit on this floor.'}});return}if(gal(B)){clickGal(b);return}if(b.dataset.n)actFloor(()=>{const base=JSON.stringify(B);const was=B.n;B.n=+b.dataset.n;if(B.n===3||was===3)wallsM(B,hub(B));if(!plan(B)){walls0(B);if(!plan(B)&&!widen()){B=JSON.parse(base);note='That number of apartments does not fit on this floor.'}}});
+  else if(b.dataset.core)actFloor(()=>{const[k,l]=CORES[b.dataset.core],kind=B.core.k!==k;change(()=>{B.core.k=k;B.core.lob=l});if(kind&&!note){const m=copy(B.m);wallsM(B,hub(B));if(!plan(B))B.m=m}});
+  else if(b.dataset.ft)actFloor(()=>{const k=SIDE[sel],o=B.w[k];B.w[k]=b.dataset.ft;if(!plan(B)){B.w[k]=o;note='That does not fit on this floor.'}});
+  else if(b.id==='mid')actFloor(()=>moveCore((B.b[0]+B.b[2])/2,(B.b[1]+B.b[3])/2))}
+const LIM={gw:[1.1,3],lw:[1.1,3.5],ld:[1.2,3.5],lt:[.1,.5],sw:[.8,2],st:[.1,.5],la:[1.2,4],h:[2.6,4.5],fl:[1,30],tf:[.05,1],tp:[.05,1]};
+function changeFloor(el){const id=el.id.slice(2);if(gal(B)&&id==='pu'){const v=parseFloat(el.value.replace(',','.'));note='';if(!(v>=0)){note='Type a number, for example 3,20.';render();return}const F=gfrm(B),st=F.Hz?B.b[0]:B.b[1];actFloor(()=>moveCoreG(st+v+coreW(B)/2));return}let v=parseFloat(el.value.replace(',','.'));note='';if(!(v>=0)){note='Type a number, for example 3,20.';render();return}
+  if(LIM[id]){const[a,b]=LIM[id],t=clamp(id==='fl'?Math.round(v):v,a,b);if(Math.abs(t-v)>1e-6)note=`Allowed here: ${f(a,id==='fl'?0:2)} to ${f(b,id==='fl'?0:2)}.`;v=t}
+  const said=note;actFloor(()=>{const H=hub(B);if(id==='bx'||id==='by')setSide(id==='bx'?2:3,B.b[id==='bx'?0:1]+v);else if(id==='px')moveCore(B.b[0]+v+H.w/2,B.core.cy);else if(id==='py')moveCore(B.core.cx,B.b[1]+v+H.h/2);
+    else if(id==='gw')change(()=>{B.gal.w=v});else if(id[0]==='t')change(()=>{B.t[id[1]]=v});else change(()=>{B.core[id]=v})});if(said&&!note){note=said;render()}}
+function editFloor(e,v){const[t,a,b]=e.split(':');if(t==='o'){setSide(a==='x'?2:3,B.b[a==='x'?0:1]+v);return}
+  if(gal(B)){const si=+a,j=+b,l=gbnds(si),L=l[j],R1=l[j+1],W=coreW(B);if(R1.k==='cut'){sel=`c${si}_${R1.i}`;moveCut(si,R1.i,L.x+v)}else if(L.k==='cut'){sel=`c${si}_${L.i}`;moveCut(si,L.i,R1.x-v)}else if(R1.k==='cs')moveCoreG(L.x+v+W/2);else if(L.k==='ce')moveCoreG(R1.x-v-W/2);else note='Change the building size to change this.';return}
+  const ids=rowIds(a),j=+b,V1=a==='W'||a==='E',lo=B.b[V1?1:0],hi=B.b[V1?3:2],at=i=>B[ids[i][0]][ids[i][1]];
+  if(j<ids.length){sel=ids[j];moveW(ids[j],(j?at(j-1):lo)+v)}else{sel=ids[j-1];moveW(ids[j-1],hi-v)}}
+function downFloor(e){const id=e.target.closest('[data-id]')?.dataset.id;note='';if(!id){sel=null;render();return}
+  if(B.u[id]){drag={id,go:1,x:e.clientX,y:e.clientY,pid:e.pointerId};return}
+  sel=id;drag={id,x:e.clientX,y:e.clientY,base:JSON.stringify(B),pid:e.pointerId};svg.setPointerCapture(e.pointerId);render()}
+function moveFloor(e){if(drag.go)return;const dx=(e.clientX-drag.x)/view.s,dy=(e.clientY-drag.y)/view.s;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3)return;drag.on=1;B=JSON.parse(drag.base);note='';nudge(drag.id,dx,dy);render()}
+/* move the core, a party wall or a facade by dx, dy */
+function nudge(id,dx,dy){if(gal(B)){const dd=gfrm(B).Hz?dx:dy;if(id==='core')moveCoreG(B.gal.u+STEP5(dd));else if(SIDE[id])setSide(+id,STEP5(B.b[+id]+(+id%2?dy:dx)));else{const m=id.match(/^c(\d)_(\d+)$/);if(m)moveCut(+m[1],+m[2],B.cut[m[1]][m[2]]+STEP5(dd))}return}if(id==='core'){const H=hub(B);moveCore(B.b[0]+STEP5(H.x+dx-B.b[0])+H.w/2,B.b[1]+STEP5(H.y+dy-B.b[1])+H.h/2)}else if(SIDE[id]){const i=+id;setSide(i,STEP5(B.b[i]+(i%2?dy:dx)))}else moveW(id,STEP5(B[id[0]][id[1]]+(id[0]==='x'?dx:dy)))}
+function endFloor(e){const d=drag;drag=null;if(d.go){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&e.type==='pointerup'){skip=true;enter(d.id)}return}if(JSON.stringify(B)!==d.base){undo.push(d.base);redo=[]}render()}
+function keyFloor(e){const id=e.target.dataset.id;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(B.u[id])enter(id);else{sel=id;render()}return}
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||B.u[id])return;e.preventDefault();sel=id;note='';actFloor(()=>nudge(id,d[0]*STEP,d[1]*STEP))}
+$('cont').addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enter(g.dataset.go)}});
+/* ---- in and out of an apartment ---- */
+let keep=null;
+async function enter(k){if(busy)return;if(cur){if(k===cur)return;leave(true)}if(adding)setAdd(false);G=plan(B);keep={u:undo,r:redo,b:JSON.stringify(B)};cur=k;sel=null;note='';undo=[];redo=[];view=null;hitsFor='';built='';const u=B.u[k];S=u.S;
+  if(S&&!u.stale){Object.assign(S,frameOf(k,S.t.i));S.circ??=S.r.some(q=>q.type==='hall')?'corr':'open';render(true);return}
+  if(!await layOut(k)){const m=note;cur=null;undo=keep.u;redo=keep.r;view=null;note=m;render(true);return}
+  keep.b=JSON.stringify(B);u.stale=false;render(true)}
+function leave(quiet){if(busy)return;if(adding)setAdd(false);B.u[cur].S=S;const changed=JSON.stringify(B)!==keep.b;undo=keep.u;redo=keep.r;if(changed){undo.push(keep.b);redo=[]}cur=null;S=null;sel=null;note='';view=null;hitsFor='';if(quiet!==true)render(true)}
+/* First layout of an apartment, or a new one after its outline changed. Falls back to fewer rooms only when it is new. */
+async function layOut(k){const u=B.u[k],own=!!u.S;busy=true;$('busy').hidden=false;$('hits').textContent='';document.body.dataset.level='unit';head();await new Promise(q=>setTimeout(q,40));
+  let spare=null;try{for(let lv=levelOf(G.u[k].area);lv<PROG.length;lv++){
+      if(!own){const r=program(lv,k),e=r.find(q=>q.type==='ent'),h=r.find(q=>q.type==='hall');S={r,win:null,sep:h?[[h.id,e.id]]:[[e.id,r[0].id]],circ:h?'corr':'open',L:{},dc:false,sua:false,g:null,n:{},m:Object.fromEntries(r.map(q=>[q.id,copy(TYPES[q.type].m)]))};R={}}
+      else{S.L=S.L||{};for(const n of Object.values(S.n))n.k=0;S.L={};R={}}
+      Object.assign(S,frameOf(k,own?S.t.i:.1));await search();
+      if(found.length&&closest&&!own){spare??={S,z:found[0]};continue}
+      if(found.length){use(found[0]);foundKey=layKey();u.S=S;if(closest)note='No layout meets every minimum here, so this is one of the closest.';return true}
+      if(own)break}
+    if(spare){S=spare.S;R={};built='';use(spare.z);u.S=S;note='No layout meets every minimum here, so this is one of the closest.';return true}
+    note=own?`The rooms of ${unitName(k)} do not fit in its new shape. Move a party wall or the core, or undo the last change.`:`No layout was found for ${unitName(k)} in this shape. Move a party wall or the core and try again.`;return false}finally{busy=false;$('busy').hidden=true}}
+async function resetUnit(){if(SOLO){const base=JSON.stringify(S);if(await soloStart())undo.push(base),redo=[];else S=JSON.parse(base);render(true);return}const base=JSON.stringify(S),k=cur;B.u[k].S=null;if(await layOut(k)){undo.push(base);redo=[]}else{S=JSON.parse(base);B.u[k].S=S}render(true)}
+/* ================= GALLERY ACCESS =================
+   acc: core = central core; ext = exterior gallery; int1 = corridor with flats on one side; int2 = corridor with flats on both sides.
+   gal: k = facade the gallery runs along, w = its width, o = direction of a central corridor, u = centre of the core along it. cut = party walls of each row. */
+function gal(q){return!!q.acc&&q.acc!=='core'}
+const coreW=q=>{const c=q.core;return q.t.p+stairOf(c).wid+c.lt+c.lw+Math.max(c.lt,q.t.p)};
+const extB=q=>{const[a,b,c,d]=q.b;if(q.acc!=='ext')return q.b;const w=q.gal.w,k=q.gal.k;return[a-(k==='W'?w:0),b-(k==='N'?w:0),c+(k==='E'?w:0),d+(k==='S'?w:0)]};
+/* Rows of apartments: o = face of the gallery side, s = direction into the row, g = thickness of the gallery wall, D = clear depth from o. */
+function gfrm(q){const[a,b,c,d]=q.b,t=k=>q.t[q.w[k]],gw=q.gal.w,p=q.t.p,A=q.acc,k=q.gal.k,Hz=A==='int2'?q.gal.o==='x':k==='N'||k==='S';
+  const L0=Hz?a+t('W'):b+t('N'),L1=Hz?c-t('E'):d-t('S'),lo=Hz?b:a,hi=Hz?d:c,tl=Hz?t('N'):t('W'),th=Hz?t('S'):t('E'),R=(v0,v1)=>Hz?box(L0,v0,L1,v1):box(v0,L0,v1,L1),RR=(v0,v1)=>Hz?box(a,v0,c,v1):box(v0,b,v1,d);
+  let strips,land,rail=null;const first=k==='N'||k==='W';
+  if(A==='int2'){const m=(lo+tl+hi-th)/2;land=[R(m-gw/2,m+gw/2)];strips=[{o:m-gw/2,s:-1,g:p,D:m-gw/2-lo-tl},{o:m+gw/2,s:1,g:p,D:hi-th-m-gw/2}]}
+  else if(A==='ext'){const y=first?lo-gw:hi+gw;land=[first?RR(lo-gw,lo):RR(hi,hi+gw)];rail=Hz?[a,y,c,y]:[y,b,y,d];strips=[first?{o:lo,s:1,g:tl,D:hi-th-lo}:{o:hi,s:-1,g:th,D:hi-lo-tl}]}
+  else{land=[first?R(lo+tl,lo+tl+gw):R(hi-th-gw,hi-th)];strips=[first?{o:lo+tl+gw,s:1,g:p,D:hi-th-lo-tl-gw}:{o:hi-th-gw,s:-1,g:p,D:hi-th-gw-lo-tl}]}
+  return{Hz,L0,L1,strips,land,rail}}
+const gpt=(F,si,u,v)=>{const z=F.strips[si];return F.Hz?[u,z.o+z.s*v]:[z.o+z.s*v,u]};
+const gbox=(F,si,u0,v0,u1,v1)=>{const[x0,y0]=gpt(F,si,u0,v0),[x1,y1]=gpt(F,si,u1,v1);return box(Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1))};
+function planG(q){const F=gfrm(q),p=q.t.p,c=q.core,s=stairOf(c),lob=c.lob?1.5+c.st:0,W=coreW(q),z0=F.strips[0];
+  if(q.gal.u==null||F.strips.some(z=>z.D-z.g<3)||z0.D<z0.g+lob+s.len+.01||z0.D<z0.g+c.ld+.5)return null;
+  const cs=q.gal.u-W/2,ce=q.gal.u+W/2;if(cs<F.L0-p-1e-6||ce>F.L1+p+1e-6)return null;
+  const out={u:{},F},keys=slots(q);let n=0;
+  for(let si=0;si<F.strips.length;si++){const z=F.strips[si],sp=[{lo:-1e9,hi:F.L0},...(q.cut[si]||[]).map(x=>({lo:x-p/2,hi:x+p/2})),...(si?[]:[{lo:Math.max(cs,F.L0),hi:Math.min(ce,F.L1)}]),{lo:F.L1,hi:1e9}].sort((a,b)=>a.lo-b.lo);
+    for(let i=0;i<sp.length-1;i++){const a=sp[i].hi,b=sp[i+1].lo,L=b-a;if(L<-1e-6)return null;if(L<.02)continue;if(L<3-1e-6)return null;
+      const k=keys[n++];if(!k)return null;const bb=gbox(F,si,a,z.g,b,z.D),area=bb.w*bb.h;if(area<22)return null;
+      out.u[k]={bb,area,v:null,reg:[bb],si,con:[{v:F.Hz?0:1,at:z.o+z.s*z.g,d:-z.s,a,b,t:z.g}]}}}
+  if(n!==q.n)return null;out.H=coreGeo(q,F,cs,ce,s);return out}
+/* Core as a bay of the first row: stair and lift side by side, both opening onto the gallery. */
+function coreGeo(q,F,cs,ce,s){const z=F.strips[0],p=q.t.p,c=q.core,g=z.g,P=(u,v)=>gpt(F,0,u,v),Bx=(u0,v0,u1,v1)=>gbox(F,0,u0,v0,u1,v1);
+  const lob=c.lob?1.5+c.st:0,su=cs+p,sv=g+lob,lu=su+s.wid+c.lt,end=sv+s.len,o={...Bx(cs,0,ce,z.D),land:F.land,clear:[],lines:[],doors:[]};
+  o.clear.push(Bx(su,sv,su+s.wid,end));if(c.lob)o.clear.push(Bx(su,g,su+s.wid,g+1.5));o.clear.push(Bx(lu,g,lu+c.lw,g+c.ld));
+  if(z.D-end-c.st>.8)o.clear.push(Bx(su,end+c.st,ce-Math.max(c.lt,p),z.D));if(end-g-c.ld-c.lt>.6)o.clear.push(Bx(lu,g+c.ld+c.lt,lu+c.lw,Math.min(end,z.D)));
+  const L=Math.max(1,c.sw),r0=sv+L,run=s.tr*.28;for(let i=0;i<=s.tr;i++){const v=r0+i*.28;o.lines.push([...P(su,v),...P(su+c.sw,v)],[...P(su+c.sw+.1,v),...P(su+s.wid,v)])}
+  o.lines.push([...P(su+c.sw,r0),...P(su+c.sw,r0+run)],[...P(su+c.sw+.1,r0),...P(su+c.sw+.1,r0+run)]);o.arrow=[...P(su+c.sw/2,r0-.15),...P(su+c.sw/2,r0+run+.35)];
+  const dr=(u0,v0,t)=>o.doors.push({gap:Bx(u0,v0-t,u0+.9,v0),h:P(u0,v0),tp:P(u0,v0+.88),e:P(u0+.9,v0)});
+  if(c.lob){dr(su+(s.wid-.9)/2,g,g);dr(su+.06,g+1.5+c.st,c.st)}else dr(su+.06,g,g);
+  const lc=lu+c.lw/2;o.ldoor={gap:Bx(lc-.45,0,lc+.45,g),l1:[...P(lc-.45,g*.38),...P(lc+.05,g*.38)],l2:[...P(lc-.05,g*.62),...P(lc+.45,g*.62)]};
+  o.car=Bx(lu+.2,g+.08,lu+c.lw-.2,g+Math.max(.9,c.ld-.25));o.sd=su+(c.lob?s.wid/2:.5);return o}
+function drawGal(){const H=G.H,F=G.F,o=[],ext=B.acc==='ext';
+  for(const r of H.land)o.push(rect(r.x,r.y,r.w,r.h,ext?'fill:var(--bg);stroke:var(--ink);stroke-width:1':BG));if(F.rail)o.push(thin(...F.rail,3));
+  o.push(rect(H.x,H.y,H.w,H.h,'fill:var(--ink)'));for(const r of H.clear)o.push(rect(r.x,r.y,r.w,r.h,BG));for(const l of H.lines)o.push(thin(...l));
+  const[x0,y0,x1,y1]=H.arrow,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L;o.push(`<circle cx="${X(x0)}" cy="${Y(y0)}" r="2.2" fill="var(--ink)"/>`+thin(x0,y0,x1,y1,1)+thin(x1,y1,x1-ux*.22-uy*.13,y1-uy*.22+ux*.13,1)+thin(x1,y1,x1-ux*.22+uy*.13,y1-uy*.22-ux*.13,1));
+  for(const d of H.doors)o.push(rect(d.gap.x,d.gap.y,d.gap.w,d.gap.h,BG)+door(...d.h,...d.tp,...d.e));
+  const q=H.ldoor;o.push(rect(q.gap.x,q.gap.y,q.gap.w,q.gap.h,BG)+thin(...q.l1,1.6)+thin(...q.l2,1.6));
+  const r=H.car;o.push(rect(r.x,r.y,r.w,r.h,'fill:none;stroke:var(--ink);stroke-width:1.1')+thin(r.x,r.y,r.x+r.w,r.y+r.h)+thin(r.x+r.w,r.y,r.x,r.y+r.h));return o.join('')}
+const drawAccess=solid=>gal(B)?(solid?rect(B.b[0],B.b[1],B.b[2]-B.b[0],B.b[3]-B.b[1],'fill:var(--ink)'):'')+drawGal():drawHub(G?.H||hub(B),solid);
+/* where the party walls of a row meet its far facade, with the core */
+function gbnds(si){const F=G.F,W=coreW(B),u=B.gal.u,cs=u-W/2,ce=u+W/2,[a,b,c,d]=B.b,l=[{x:F.Hz?a:b,k:'end'},{x:F.Hz?c:d,k:'end'},...B.cut[si].map((x,i)=>({x,k:'cut',i}))];
+  if(!si){if(cs-F.L0>.02)l.push({x:cs,k:'cs'});if(F.L1-ce>.02)l.push({x:ce,k:'ce'})}return l.sort((p,q)=>p.x-q.x||(p.k==='ce'?-1:1))}
+const galWalls=()=>{const F=G.F,p=B.t.p;return B.cut.flatMap((l,si)=>l.map((x,i)=>({id:`c${si}_${i}`,ax:F.Hz?'x':'y',...gbox(F,si,x-p/2,0,x+p/2,F.strips[si].D)})))};
+/* Standard party walls: the core in the middle (or at the end), flats of equal width on each side of it. */
+function wallsG(q){const F=gfrm(q),p=q.t.p,W=coreW(q),two=F.strips.length>1,n0=two?Math.floor(q.n/2):q.n,n1=q.n-n0,a0=F.L0-p+W/2,a1=F.L1+p-W/2;
+  let u=q.gal.u??(F.L0+F.L1)/2;u=clamp(u,a0,a1);if(n0<2&&u>a0+.01&&u<a1-.01)u=a0;q.gal.u=u;
+  const cs=u-W/2,ce=u+W/2,A=Math.max(0,cs-F.L0),Z=Math.max(0,F.L1-ce),cut=(lo,hi,k)=>{const w=(hi-lo-(k-1)*p)/k;return Array.from({length:Math.max(0,k-1)},(_,i)=>F.L0+STEP5(lo+(i+1)*w+i*p+p/2-F.L0))};
+  let c0;if(A>.02&&Z>.02){const k=clamp(Math.round(n0*A/(A+Z)),1,n0-1);c0=[...cut(F.L0,cs,k),...cut(ce,F.L1,n0-k)]}else c0=A>.02?cut(F.L0,cs,n0):cut(ce,F.L1,n0);
+  q.cut=[c0,two?cut(F.L0,F.L1,n1):[]]}
+/* Keep the party walls and the core in the same proportion along the gallery when the building changes. */
+function carryG(fn){const f0=gfrm(B),p=B.t.p,W0=coreW(B),fl=B.gal.u-W0/2<=f0.L0-p+.01?0:B.gal.u+W0/2>=f0.L1+p-.01?1:-1;fn();const f1=gfrm(B),W=coreW(B);if(f1.Hz!==f0.Hz){B.gal.u=null;wallsG(B);return}
+  const m=x=>f1.L0+STEP5(f1.L0+(x-f0.L0)*(f1.L1-f1.L0)/(f0.L1-f0.L0)-f1.L0);B.cut=B.cut.map(l=>l.map(m));B.gal.u=fl===0?f1.L0-p+W/2:fl===1?f1.L1+p-W/2:m(B.gal.u)}
+function moveCut(si,i,to){const from=B.cut[si][i];attempt(d=>{B.cut[si][i]=d===1?to:from+STEP5((to-from)*d)},'Each apartment needs at least 3 m of width and 22 m², and a party wall cannot cross the core.')}
+function moveCoreG(u){const F=gfrm(B),p=B.t.p,W=coreW(B),a=F.L0-p+W/2,z=F.L1+p-W/2;u=clamp(u,a,z);if(u-a<1.4)u=a;else if(z-u<1.4)u=z;const from=B.gal.u;
+  attempt(d=>{B.gal.u=d===1?u:from+STEP5((u-from)*d)},'The core cannot cross a party wall, and the apartments beside it need at least 3 m.')}
+/* A usual size of building for each kind of access, used when switching to it. */
+function fitSize(){const A=B.acc,[a,b,c,d]=B.b,Hz=A==='int2'?B.gal.o==='x':A==='core'||B.gal.k==='N'||B.gal.k==='S';let L=Hz?c-a:d-b,C=Hz?d-b:c-a;
+  if(A==='core'){if(C<14)C=17;if(L<22)L=26}
+  else{const w={ext:[7.5,11.5,9],int1:[9,13,10.8],int2:[15.5,22,18.6]}[A];if(C<w[0]||C>w[1])C=w[2];const n0=A==='int2'?Math.floor(B.n/2):B.n,n1=A==='int2'?B.n-n0:0,need=Math.ceil((Math.max(n0*6+coreW(B),n1*6)+.6)*2)/2;if(L<need)L=need}
+  B.b=Hz?[a,b,a+L,b+C]:[a,b,a+C,b+L]}
+function setAcc(a){B.acc=a;B.u={};B.gal??={k:'N',w:1.5,o:'x',u:null};B.cut??=[[],[]];B.gal.u=null;B.n=clamp(B.n,2,a==='core'?5:8);const b0=B.b.join();fitSize();
+  if(a==='core'){B.core.cx=(B.b[0]+B.b[2])/2;B.core.cy=(B.b[1]+B.b[3])/2}walls0(B);for(let n=B.n;!plan(B)&&n>2;n--){B.n=n-1;walls0(B)}if(!plan(B))return false;
+  if(B.b.join()!==b0)note=`The building is now ${f(B.b[2]-B.b[0])} × ${f(B.b[3]-B.b[1])} m, a usual size for this access. Change it below.`;return true}
+/* small pictures of the four kinds of access */
+const accPic=k=>{const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,row=(y,h,n,x=6,W=88)=>Array.from({length:n},(_,i)=>R(x+i*W/n+1,y,W/n-2,h,`var(--u${i})`)).join(''),I='var(--ink)',E='var(--bg)';
+  const in_={core:R(4,6,92,46,I)+R(7,9,42,18,'var(--u0)')+R(51,9,42,18,'var(--u1)')+R(7,31,30,18,'var(--u4)')+R(63,31,30,18,'var(--u2)')+R(39,31,22,18,'var(--u3)')+R(42,20,16,14,E),
+    ext:R(4,4,92,40,I)+row(7,34,4)+R(4,46,92,8,E)+`<line x1="4" y1="54" x2="96" y2="54" stroke="${I}" stroke-width="2"/>`,
+    int1:R(4,4,92,48,I)+row(7,32,4)+R(7,41,86,8,E),int2:R(4,4,92,50,I)+row(7,18,3)+R(7,27,86,7,E)+row(37,14,3)}[k];return`<svg viewBox="0 0 100 58" aria-hidden="true">${in_}</svg>`};
+const ACC=[['core','Central core'],['ext','Exterior gallery'],['int1','Corridor, flats on one side'],['int2','Corridor, flats on both sides']];
+const ACCESS=()=>`<p class="sub">Access</p><div class="cores">${ACC.map(([k,l])=>`<button data-acc="${k}" aria-pressed="${(B.acc||'core')===k}">${accPic(k)}${l}</button>`).join('')}</div>`;
+function panelGal(){const act=document.activeElement?.id,c=B.core,H=G.H,F=G.F,[x0,y0,x1,y1]=B.b,s=stairOf(c),Fd=(id,l,v,n=2)=>`<div class="f two">${inp(id,l,f(v,n))}</div>`,built0=(x1-x0)*(y1-y0),use=sum(slots(B).map(k=>G.u[k].area)),ev=(c.fl-1)*c.h,riser=c.h/s.n,W=coreW(B);
+  const lng=k=>(k==='N'||k==='S')===(x1-x0>=y1-y0),walk=Math.max(...slots(B).map(k=>{const z=G.u[k].con[0];return Math.abs((z.a+z.b)/2-H.sd)})),ga=sum(H.land.map(r=>r.w*r.h));
+  let h=`<section><h2>Apartments</h2>${slots(B).map(k=>{const u=B.u[k],t=u.stale?['Shape changed: new layout when you open it','bad']:u.bad?[beds(k)+', check inside','bad']:[beds(k),''];
+    return`<div class="ur"><button class="urow" data-go="${k}"><i style="background:${colour(k)}"></i><span><b>${esc(unitName(k))}</b><small class="${t[1]}">${t[0]}</small></span><span>${f(G.u[k].area,1)} m²</span></button><button class="lkb" data-lk="${k}" aria-pressed="${!!B.u[k]?.keep}" aria-label="${B.u[k]?.keep?'Unlock':'Lock'} the outline of ${esc(unitName(k))}" title="${B.u[k]?.keep?'Outline locked':'Lock outline'}">${LOCKI(!!B.u[k]?.keep)}</button></div>`}).join('')}
+    ${ACCESS()}<p class="sub">Apartments on this floor</p><div class="four">${[2,3,4,5,6,7,8].map(n=>`<button data-n="${n}" aria-pressed="${B.n===n}">${n}</button>`).join('')}</div></section>`;
+  if(SIDE[sel])h+=`<section><h2>${floorName(sel)}</h2><div class="seg"><button data-ft="f" aria-pressed="${B.w[SIDE[sel]]==='f'}">Facade</button><button data-ft="p" aria-pressed="${B.w[SIDE[sel]]==='p'}">Party wall</button></div><p class="note">A party wall has no windows.</p></section>`;
+  h+=`<section><h2>${B.acc==='ext'?'Gallery':'Corridor'}</h2>`+(B.acc==='int2'?`<p class="sub">Runs</p><div class="seg">${['x','y'].map(o=>`<button data-gor="${o}" aria-pressed="${B.gal.o===o}">${o==='x'?'West to east':'North to south'}<br><small>${(o==='x')===(x1-x0>=y1-y0)?'long side':'short side'}</small></button>`).join('')}</div>`
+      :`<p class="sub">Along the facade</p><div class="four">${[...'NSWE'].map(k=>`<button data-gs="${k}" aria-pressed="${B.gal.k===k}">${{N:'North',S:'South',W:'West',E:'East'}[k]}<br><small>${lng(k)?'long':'short'}</small></button>`).join('')}</div>`)
+    +Fd('B-gw',`${B.acc==='ext'?'Gallery':'Corridor'} width (m)`,B.gal.w)+`<p class="note">DB-SUA: an accessible route is at least 1,20 m wide, with room for a 1,50 m turning circle.</p>
+    <p class="note" ${walk>25?'style="color:var(--bad)"':''}>Farthest front door to the stair: about ${f(walk,1)} m along the ${B.acc==='ext'?'gallery':'corridor'}. ${walk>25?'DB-SI allows 25 m to the exit of a floor with one stair, so this needs a second stair or a shorter route.':'DB-SI allows 25 m with one stair.'}</p></section>`;
+  h+=`<section><h2>Core</h2><div class="seg"><button data-lob="" aria-pressed="${!c.lob}">No fire lobby</button><button data-lob="1" aria-pressed="${!!c.lob}">Fire lobby</button></div><p class="note">Stair and lift sit side by side and open onto the ${B.acc==='ext'?'gallery':'corridor'}. Drag the core along it to move it.</p>
+    <p class="sub">Lift</p>${Fd('B-lw','Shaft width (m)',c.lw)}${Fd('B-ld','Shaft depth (m)',c.ld)}${Fd('B-lt','Concrete walls (m)',c.lt)}
+    <p class="sub">Stair</p>${Fd('B-sw','Flight width (m)',c.sw)}${Fd('B-st','Stair walls (m)',c.st)}${Fd('B-h','Floor to floor (m)',c.h)}<div class="f two">${inp('B-fl','Storeys',c.fl)}</div>
+    <p class="note">${s.n} risers of ${f(riser*100,1)} cm, treads of 28 cm.</p>
+    <p class="note" ${ev>28&&!c.lob?'style="color:var(--bad)"':''}>Evacuation height about ${f(ev,1)} m. ${ev<=14?'DB-SI allows an open stair up to 14 m.':ev<=28?'DB-SI asks for a protected stair between 14 and 28 m.':'Above 28 m, DB-SI asks for a specially protected stair, normally with a fire lobby.'}</p>
+    <p class="sub">Position of the core</p>${Fd('B-pu',`From ${F.Hz?'west':'north'} facade (m)`,H.x*F.Hz+H.y*!F.Hz-(F.Hz?x0:y0))}<div class="seg"><button id="mid">Centre it</button><button id="cend">At the end</button></div></section>
+    <section><h2>Building</h2>${Fd('B-bx','Width (m)',x1-x0)}${Fd('B-by','Depth (m)',y1-y0)}<p class="sub">Wall thickness</p>${Fd('B-tf','Facade (m)',B.t.f)}${Fd('B-tp','Party wall (m)',B.t.p)}</section>
+    <section><h2>Areas</h2><p class="tot"><span>Built</span><span>${f(built0,1)} m²</span></p><p class="tot"><span>Usable, apartments</span><span>${f(use,1)} m²</span></p><p class="tot"><span>Core</span><span>${f(H.w*H.h,1)} m²</span></p><p class="tot"><span>${B.acc==='ext'?'Gallery, outside the building':'Corridor'}</span><span>${f(ga,1)} m²</span></p><p class="tot"><b>Usable / built</b><b>${f(use/built0*100,1)} %</b></p></section>`;
+  $('pf').innerHTML=h.replace('</section>','</section><section id="fls">'+flHTML()+'</section>');$('lay').textContent='';$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;if(act&&$(act)&&document.activeElement!==$(act))$(act).focus()}
+function clickGal(b){const F=gfrm(B),redo0=(fn,msg)=>anyLock()?(note=LOCKMSG,render()):actFloor(()=>{const base=JSON.stringify(B),b0=B.b.join();fn();B.gal.u=null;B.u={};fitSize();if(B.b.join()!==b0)note=`The building is now ${f(B.b[2]-B.b[0])} × ${f(B.b[3]-B.b[1])} m, so that the apartments keep a usual depth. Change it below.`;walls0(B);if(!plan(B)){B=JSON.parse(base);note=msg||'That does not fit on this floor.'}});
+  if(b.dataset.n)redo0(()=>{B.n=+b.dataset.n},'That number of apartments does not fit on this floor. Make the building longer.');
+  else if(b.dataset.gs)redo0(()=>{B.gal.k=b.dataset.gs});else if(b.dataset.gor)redo0(()=>{B.gal.o=b.dataset.gor});
+  else if(b.dataset.lob!=null)actFloor(()=>change(()=>{B.core.lob=!!b.dataset.lob}));
+  else if(b.dataset.ft)actFloor(()=>{const k=SIDE[sel],o=B.w[k];B.w[k]=b.dataset.ft;if(!plan(B)){B.w[k]=o;note='That does not fit on this floor.'}});
+  else if(b.id==='mid')actFloor(()=>moveCoreG((F.L0+F.L1)/2));else if(b.id==='cend')actFloor(()=>moveCoreG(-1e9))}
+/* ================= CIRCULATION, LAYOUT LISTS, LOCKED OUTLINES, ZOOM ================= */
+const LOCKI=on=>`<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" fill="currentColor"/><path d="${on?'M5 7V5a3 3 0 0 1 6 0v2':'M5 7V5a3 3 0 0 1 5.6-1.5'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const anyLock=()=>slots(B).some(k=>B.u[k]?.keep),LOCKMSG='Unlock the locked apartments first: this change redraws every outline.';
+const shapeSig=u=>JSON.stringify(u.reg.map(r=>[r.x,r.y,r.w,r.h].map(v=>Math.round(v*1000))));
+function toggleLock(k){const go=()=>{const u=B.u[k]??={name:null,S:null};if(u.keep)delete u.keep;else u.keep=shapeSig(plan0(B).u[k])};if(cur)go();else actFloor(go)}
+/* Circulation of an apartment: corr = rooms off a hall or corridor; mixed = bedrooms may open off the living room; open = no corridor, everything may open off the living room. */
+const CIRC=[['corr','Corridor'],['mixed','Mixed'],['open','Open plan']];
+function circHTML(){const m=S.circ||'corr',a=q=>R[q.id]?R[q.id].w*R[q.id].h:0,ar=sum(S.r.filter(q=>isHall(q.type)).map(a)),tot=sum(S.r.map(a));
+  return`<h2>Circulation</h2><div class="seg three">${CIRC.map(([k,l])=>`<button data-circ="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>
+  <p class="note">${{corr:'Bedrooms and bathrooms open off the entrance hall or a corridor.',mixed:'Bedrooms may open off the living room. A bathroom still opens off a hall, or from a bedroom when there is a second bathroom.',open:'No corridor. The front door opens into an entrance area of the living room, and any room may open off it.'}[m]} A bathroom is never the only way into another room (DC-09).</p>
+  <p class="tot"><span>Hall and corridors</span><span>${f(ar,1)} m² · ${f(tot?ar/tot*100:0,0)} %</span></p>`}
+async function busyDo(fn){busy=true;$('busy').hidden=false;await new Promise(q=>setTimeout(q,40));try{await fn()}finally{busy=false;$('busy').hidden=true}}
+async function setCirc(m){if(busy||(S.circ||'corr')===m)return;const base=JSON.stringify(S),E=first('ent'),L=first('lk')||first('liv'),nid=()=>'r'+(1+Math.max(0,...S.r.map(q=>parseInt(q.id.slice(1))||0)));
+  S.circ=m;S.sep=(S.sep||[]).filter(p=>!(E&&L&&p.includes(E)&&p.includes(L)));if(m==='open'&&E&&L)S.sep.push([E,L]);
+  const halls=S.r.filter(q=>q.type==='hall').map(q=>q.id);let tried=null;
+  if(m!=='corr'&&halls.length){tried=JSON.stringify(S);for(const id of halls){S.r=S.r.filter(q=>q.id!==id);S.sep=S.sep.filter(p=>!p.includes(id));delete S.m[id];if(S.L)delete S.L[id];S.g=norm(drop(S.g,id))}}
+  if(m==='corr'&&!S.r.some(q=>q.type==='hall')&&S.r.filter(q=>q.type==='bed'||q.type==='bed1').length>1){const id=nid();S.r.push({id,type:'hall',name:autoName('hall')});S.m[id]=copy(TYPES.hall.m);if(E)S.sep.push([id,E]);S.g=['x',S.g,id]}
+  await busyDo(async()=>{await search();if(tried&&(!found.length||closest)){S=JSON.parse(tried);await search()}});
+  if(!found.length){S=JSON.parse(base);note='No layout works with this circulation in this outline.';render();return}
+  use(found[0]);note=tried&&S.r.some(q=>q.type==='hall')?'The corridor stays: without it, some rooms cannot be reached.':closest?'No layout meets every minimum here, so this is one of the closest.':'';undo.push(base);redo=[];render()}
+async function searchOnly(){if(busy)return;await busyDo(search);render()}
+/* small plans of the layouts found; worked out once per search */
+let thumbsFor='',thumbs=[];
+function layThumbs(){const key=foundKey+found.length;if(thumbsFor===key)return thumbs;const g0=S.g,n0=S.n,m0=misfit,[a,b,c,d]=S.c,W=c-a,H=d-b,k=Math.min(68/W,44/H);
+  thumbs=found.map(z=>{S.g=z.g;S.n=copy(z.n);built='';solve();return`<svg viewBox="${a} ${b} ${W} ${H}" width="${W*k}" height="${H*k}" aria-hidden="true">${S.reg.map(q=>inkOf(q,S)).map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--ink)"/>`).join('')}${S.r.map(q=>R[q.id]).filter(Boolean).map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--bg)"/>`).join('')}</svg>`});
+  S.g=g0;S.n=n0;built='';solve();misfit=m0;thumbsFor=key;return thumbs}
+function laysHTML(){if(!found||layKey()!==foundKey)return`<h2>Layouts</h2><p class="note">${found?'Rooms, sizes or rules changed since the last search.':'No search yet for this apartment.'}</p><button id="laysearch" class="full">Search layouts</button>`;
+  const i0=at(),th=layThumbs();
+  return`<h2>Layouts</h2><p class="note">${found.length} found${closest?', none meets every minimum':''}. Lower score is better.</p><div class="lays">${found.map((z,i)=>`<button class="lrow" data-lay="${i}" aria-current="${i===i0}">${th[i]}<span><b>#${String(i+1).padStart(2,'0')}</b> score ${f(z.cost,2)}<small>${z.good&&z.fair?'meets all minimums':z.good?'odd proportions':'below some minimums'}</small></span></button>`).join('')}</div>`}
+/* ---- other ways to divide the floor: the core stays, party walls move ---- */
+let FL={key:'',list:[]};
+const flKey=()=>JSON.stringify([B.b,B.core,B.t,B.w,B.n,B.acc,B.gal&&[B.gal.k,B.gal.w,B.gal.o],slots(B).map(k=>B.u[k]?.keep||'')]);
+const flPick=q=>gal(q)?{cut:copy(q.cut),u:q.gal.u}:{x:copy(q.x),m:copy(q.m)};
+const flPut=(q,p)=>{if(p.cut){q.cut=copy(p.cut);q.gal.u=p.u}else{q.x=copy(p.x);q.m=copy(p.m)}};
+function flVary(q){const R0=(lo,hi)=>lo+Math.random()*(hi-lo),one=l=>l[Math.floor(Math.random()*l.length)],p=q.t.p;
+  if(!gal(q)){const H=hub(q),[a,,c]=q.b,xs=[H.x+p/2,H.x+H.w-p/2,H.x+H.w/2,(a+c)/2,a+(c-a)/3,a+2*(c-a)/3],ms=[H.y+p/2,H.y+H.h-p/2,H.y+H.h/2];
+    for(const k in q.x)if(Math.random()<.6)q.x[k]=q.n===2&&k==='t'?STEP5(R0(H.x+.6,H.x+H.w-.6)):Math.random()<.55?one(xs):STEP5(R0(a+3.2,c-3.2));
+    for(const k in q.m)if(Math.random()<.6)q.m[k]=Math.random()<.5?one(ms):STEP5(R0(H.y+p/2,H.y+H.h-p/2));if(q.n===3)q.m.r=q.m.l;if(q.x.l>q.x.r)[q.x.l,q.x.r]=[q.x.r,q.x.l];return}
+  const F=gfrm(q),W=coreW(q),two=F.strips.length>1,n0=two?Math.floor(q.n/2):q.n,n1=q.n-n0,a0=F.L0-p+W/2,a1=F.L1+p-W/2;
+  if(Math.random()<.6){let u=one([(F.L0+F.L1)/2,a0,a1,STEP5(R0(a0,a1))]);if(n0<2&&u>a0+.01&&u<a1-.01)u=one([a0,a1]);q.gal.u=u}
+  const cs=q.gal.u-W/2,ce=q.gal.u+W/2,A=Math.max(0,cs-F.L0),Z=Math.max(0,F.L1-ce);
+  const cut=(lo,hi,k)=>{if(k<2)return[];const w=Array.from({length:k},()=>.6+Math.random()*.8),t=sum(w),L=hi-lo-(k-1)*p,o=[];let x=lo;for(let i=0;i<k-1;i++){x+=L*w[i]/t;o.push(F.L0+STEP5(x+p/2-F.L0));x+=p}return o};
+  let c0;if(A>.02&&Z>.02){const k=1+Math.floor(Math.random()*(n0-1));c0=[...cut(F.L0,cs,k),...cut(ce,F.L1,n0-k)]}else c0=A>.02?cut(F.L0,cs,n0):cut(ce,F.L1,n0);
+  q.cut=[Math.random()<.85?c0:q.cut[0],two&&Math.random()<.85?cut(F.L0,F.L1,n1):q.cut[1]||[]]}
+function flFind(){const key=flKey();if(FL.key===key)return FL.list;const base=JSON.stringify(B),seen=new Set(),out=[];let mine=null;
+  const add=q=>{const o=plan(q);if(!o)return null;const ar=slots(q).map(k=>o.u[k].area),sig=ar.map(v=>Math.round(v/3)).join()+'|'+slots(q).map(k=>o.u[k].reg.length).join('');if(seen.has(sig))return null;seen.add(sig);const m=sum(ar)/ar.length,z={p:flPick(q),ar,sd:Math.sqrt(sum(ar.map(v=>(v-m)**2))/ar.length),o};out.push(z);return z};
+  mine=add(JSON.parse(base));{const q=JSON.parse(base);if(q.gal)q.gal.u=null;walls0(q);add(q)}
+  for(let i=0;i<1200&&out.length<40;i++){const q=JSON.parse(base);flVary(q);add(q)}
+  out.sort((a,b)=>a.sd-b.sd);const l=out.slice(0,16);if(mine&&!l.includes(mine))l[l.length-1]=mine;FL={key,list:l};return l}
+const flIndex=()=>{if(FL.key!==flKey())return-1;const j=JSON.stringify(flPick(B));return FL.list.findIndex(z=>JSON.stringify(z.p)===j)};
+const flThumb=z=>{const[a,b,c,d]=B.b,k=Math.min(68/(c-a),44/(d-b));return`<svg viewBox="${a} ${b} ${c-a} ${d-b}" width="${(c-a)*k}" height="${(d-b)*k}" aria-hidden="true"><rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" fill="var(--ink)"/>${slots(B).map((s,i)=>z.o.u[s].reg.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--u${i})"/>`).join('')).join('')}</svg>`};
+function flHTML(){if(FL.key!==flKey())return`<h2>Floor layouts</h2><p class="note">Other ways to divide this floor, keeping the core where it is${anyLock()?' and the locked apartments as they are':''}.</p><button id="flsearch" class="full">Find floor layouts</button>`;
+  const i0=flIndex();return`<h2>Floor layouts</h2><p class="note">${FL.list.length} found, most even sizes first. An apartment whose outline changes gets a new layout when you open it.</p><div class="lays">${FL.list.map((z,i)=>`<button class="lrow" data-fl="${i}" aria-current="${i===i0}">${flThumb(z)}<span><b>#${String(i+1).padStart(2,'0')}</b> ${z.ar.map(v=>f(v,0)).join(' · ')}<small>m², apartments 1 to ${z.ar.length}</small></span></button>`).join('')}</div>`}
+function floorNext(){if(busy||cur)return;note='';const l=flFind();const i=flIndex();if(l.length<2){note='No other way to divide this floor was found.';render();return}actFloor(()=>flPut(B,l[(i+1)%l.length].p))}
+/* zoom with the wheel or the buttons, pan by dragging an empty part of the drawing */
+function zoomAt(px,py,k){if(!view||busy)return;const s=clamp(view.s*k,3,900),q=s/view.s;view.ox=px-(px-view.ox)*q;view.oy=py-(py-view.oy)*q;view.s=s;view.user=1;render()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+$('zin').onclick=()=>zoomAt(svg.clientWidth/2,svg.clientHeight/2,1.25);$('zout').onclick=()=>zoomAt(svg.clientWidth/2,svg.clientHeight/2,.8);
+
+const READY={"TL":{"name":null,"S":{"r":[{"id":"r1","type":"lk","name":"Living-kitchen"},{"id":"r2","type":"bed1","name":"Main bedroom"},{"id":"r3","type":"bed","name":"Bedroom 2"},{"id":"r4","type":"bed","name":"Bedroom 3"},{"id":"r5","type":"bath","name":"Bathroom"},{"id":"r6","type":"bath","name":"Bathroom 2"},{"id":"r7","type":"ent","name":"Entrance hall"},{"id":"r8","type":"hall","name":"Corridor"}],"win":null,"sep":[["r8","r7"]],"L":{"r8":{"y":1}},"dc":false,"sua":false,"g":["y",["x","r1","r4","r2"],["x","r3",["y","r8",["x","r6","r5","r7"]],"v0"]],"n":{"g1":{"s":5.1,"k":0},"r1":{"s":6.425,"k":0},"r4":{"s":2.6,"k":0},"r2":{"s":3.35,"k":0},"g2":{"s":3.625,"k":0},"r3":{"s":4.2,"k":0},"g3":{"s":5.9,"k":0},"r8":{"s":1,"k":1},"g4":{"s":2.525,"k":0},"r6":{"s":2.05,"k":0},"r5":{"s":2.05,"k":0},"r7":{"s":1.6,"k":0},"v0":{"s":2.275,"k":0}},"m":{"r1":[18,2.7],"r2":[10,2.6],"r3":[6,2],"r4":[6,2],"r5":[3,1.5],"r6":[3,1.5],"r7":[2,1.2],"r8":[0,0.9]},"t":{"f":0.3,"p":0.25,"i":0.1},"w":{"W":"f","N":"f","E":"p","S":"p"},"c":[0,0,13.125,9.375],"v":[{"id":"v0","type":"void","name":"Core","x":10.6,"y":5.5,"w":2.275,"h":3.625}],"ent":[{"v":1,"at":10.5,"d":1,"a":7.9,"b":9.125,"t":0.25}],"reg":[{"x":0.3,"y":0.3,"w":10.2,"h":8.825},{"x":0.3,"y":0.3,"w":12.575,"h":5.1}]}},"TR":{"name":null,"S":{"r":[{"id":"r1","type":"lk","name":"Living-kitchen"},{"id":"r2","type":"bed1","name":"Main bedroom"},{"id":"r3","type":"bed","name":"Bedroom 2"},{"id":"r4","type":"bed","name":"Bedroom 3"},{"id":"r5","type":"bath","name":"Bathroom"},{"id":"r6","type":"bath","name":"Bathroom 2"},{"id":"r7","type":"ent","name":"Entrance hall"},{"id":"r8","type":"hall","name":"Corridor"}],"win":null,"sep":[["r8","r7"]],"L":{"r8":{"y":1}},"dc":false,"sua":false,"g":["y",["x","r2","r4","r1"],["x","v0",["y","r8",["x","r7","r5","r6"]],"r3"]],"n":{"g1":{"s":5.1,"k":0},"r2":{"s":3.35,"k":0},"r4":{"s":2.6,"k":0},"r1":{"s":6.425,"k":0},"g2":{"s":3.625,"k":0},"v0":{"s":2.275,"k":0},"g3":{"s":5.9,"k":0},"r8":{"s":1,"k":1},"g4":{"s":2.525,"k":0},"r7":{"s":1.6,"k":0},"r5":{"s":2.05,"k":0},"r6":{"s":2.05,"k":0},"r3":{"s":4.2,"k":0}},"m":{"r1":[18,2.7],"r2":[10,2.6],"r3":[6,2],"r4":[6,2],"r5":[3,1.5],"r6":[3,1.5],"r7":[2,1.2],"r8":[0,0.9]},"t":{"f":0.3,"p":0.25,"i":0.1},"w":{"W":"p","N":"f","E":"f","S":"p"},"c":[12.875,0,26,9.375],"v":[{"id":"v0","type":"void","name":"Core","x":13.125,"y":5.5,"w":2.275,"h":3.625}],"ent":[{"v":1,"at":15.5,"d":-1,"a":7.9,"b":9.125,"t":0.25}],"reg":[{"x":15.5,"y":0.3,"w":10.2,"h":8.825},{"x":13.125,"y":0.3,"w":12.575,"h":5.1}]}},"BR":{"name":null,"S":{"r":[{"id":"r1","type":"lk","name":"Living-kitchen"},{"id":"r2","type":"bed1","name":"Main bedroom"},{"id":"r3","type":"bed","name":"Bedroom 2"},{"id":"r4","type":"bath","name":"Bathroom"},{"id":"r5","type":"ent","name":"Entrance hall"},{"id":"r6","type":"hall","name":"Corridor"}],"win":null,"sep":[["r6","r5"]],"L":{"r6":{"x":1}},"dc":false,"sua":false,"g":["x",["y","r5","v0"],["y","r1",["x",["y",["x","r4","r6"],"r3"],"r2"]]],"n":{"g1":{"s":3.075,"k":0},"r5":{"s":1.975,"k":0},"v0":{"s":5.25,"k":0},"g2":{"s":7.025,"k":0},"r1":{"s":3.2,"k":0},"g3":{"s":4.025,"k":0},"g4":{"s":4.025,"k":0},"g5":{"s":1.65,"k":0},"r4":{"s":2.925,"k":0},"r6":{"s":1,"k":1},"r3":{"s":2.275,"k":0},"r2":{"s":2.9,"k":0}},"m":{"r1":[18,2.7],"r2":[10,2.6],"r3":[6,2],"r4":[3,1.5],"r5":[2,1.2],"r6":[0,0.9]},"t":{"f":0.3,"p":0.25,"i":0.1},"w":{"W":"p","N":"p","E":"f","S":"f"},"c":[15.25,9.125,26,17],"v":[{"id":"v0","type":"void","name":"Core","x":15.5,"y":11.45,"w":3.075,"h":5.25}],"ent":[{"v":1,"at":15.5,"d":-1,"a":9.375,"b":11.35,"t":0.25}],"reg":[{"x":18.675,"y":9.375,"w":7.025,"h":7.325},{"x":15.5,"y":9.375,"w":10.2,"h":1.975}]}},"BM":{"name":null,"S":{"r":[{"id":"r1","type":"lk","name":"Living-kitchen"},{"id":"r2","type":"bed1","name":"Main bedroom"},{"id":"r3","type":"bath","name":"Bathroom"},{"id":"r4","type":"ent","name":"Entrance hall"}],"win":null,"sep":[],"L":{},"dc":false,"sua":false,"g":["x","r1",["y","r4",["x","r3","r2"]]],"n":{"r1":{"s":5.55,"k":0},"g1":{"s":5.2,"k":0},"r4":{"s":1.2,"k":0},"g2":{"s":3.8,"k":0},"r3":{"s":1.5,"k":0},"r2":{"s":3.6,"k":0}},"m":{"r1":[18,2.7],"r2":[10,2.6],"r3":[3,1.5],"r4":[2,1.2]},"t":{"f":0.3,"p":0.25,"i":0.1},"w":{"W":"p","N":"p","E":"p","S":"f"},"c":[7.325,11.35,18.675,17],"v":[],"ent":[{"v":0,"at":11.6,"d":-1,"a":10.75,"b":11.95,"t":0.25},{"v":0,"at":11.6,"d":-1,"a":14.05,"b":15.25,"t":0.25}],"reg":[{"x":7.575,"y":11.6,"w":10.85,"h":5.1}]}},"BL":{"name":null,"S":{"r":[{"id":"r1","type":"lk","name":"Living-kitchen"},{"id":"r2","type":"bed1","name":"Main bedroom"},{"id":"r3","type":"bed","name":"Bedroom 2"},{"id":"r4","type":"bath","name":"Bathroom"},{"id":"r5","type":"ent","name":"Entrance hall"},{"id":"r6","type":"hall","name":"Corridor"}],"win":null,"sep":[["r6","r5"]],"L":{"r6":{"x":1}},"dc":false,"sua":false,"g":["x",["y","r1",["x","r2",["y",["x","r6","r4"],"r3"]]],["y","r5","v0"]],"n":{"g1":{"s":7.025,"k":0},"r1":{"s":3.2,"k":0},"g2":{"s":4.025,"k":0},"r2":{"s":2.9,"k":0},"g3":{"s":4.025,"k":0},"g4":{"s":1.65,"k":0},"r6":{"s":1,"k":1},"r4":{"s":2.925,"k":0},"r3":{"s":2.275,"k":0},"g5":{"s":3.075,"k":0},"r5":{"s":1.975,"k":0},"v0":{"s":5.25,"k":0}},"m":{"r1":[18,2.7],"r2":[10,2.6],"r3":[6,2],"r4":[3,1.5],"r5":[2,1.2],"r6":[0,0.9]},"t":{"f":0.3,"p":0.25,"i":0.1},"w":{"W":"f","N":"p","E":"p","S":"f"},"c":[0,9.125,10.75,17],"v":[{"id":"v0","type":"void","name":"Core","x":7.425,"y":11.45,"w":3.075,"h":5.25}],"ent":[{"v":1,"at":10.5,"d":1,"a":9.375,"b":11.35,"t":0.25}],"reg":[{"x":0.3,"y":9.375,"w":7.025,"h":7.325},{"x":0.3,"y":9.375,"w":10.2,"h":1.975}]}}};
+
+/* Click a number on the plan, type, press Enter */
+const ed=$('ed');let editing=null;
+function openEd(g){const q=g.getBoundingClientRect(),b=svg.getBoundingClientRect();editing=g.dataset.e;const nm=editing[0]==='n';ed.hidden=false;ed.style.width=nm?'190px':'76px';ed.inputMode=nm?'text':'decimal';ed.maxLength=nm?30:12;ed.setAttribute('aria-label',nm?'New room name':'New dimension in metres');ed.value=nm?room(editing.slice(2)).name:g.querySelector('text').textContent;
+  ed.style.left=clamp(q.left+q.width/2-b.left,nm?100:40,b.width-(nm?100:40))+'px';ed.style.top=clamp(q.top+q.height/2-b.top,20,b.height-20)+'px';ed.focus();ed.select()}
+function closeEd(ok){if(!editing)return;const e=editing,raw=ed.value,v=parseFloat(raw.replace(',','.'));editing=null;ed.hidden=true;if(!ok)return;if(e[0]==='n'){note='';act(()=>rename(e.slice(2),raw));return}
+  if(!(v>=0)){note='Type a number, for example 3,20.';render();return}
+  note='';act(()=>editDim(e,v))}
+function editDim(e,v){if(!cur){editFloor(e,v);return}const[t,a,b]=e.split(':');
+  if(t==='c'){setTotal(a,v,-1);solve()}else if(t==='r')setDim(nodes[a],b,v);
+  else if(t==='w'){const z=allWins().find(z=>z.i===a);sel=a;setWin(a,z.p,v)}
+  else{const l=winsOn(a),j=+b,left=l[j-1],right=l[j],move=left&&(left.i===sel||!right)?left:right;sel=move.i;
+    move===right?setWin(right.i,(left?left.p+left.w:start(a))+v,right.w):setWin(left.i,(right?right.p:finish(a))-v-left.w,left.w)}}
+svg.addEventListener('mousedown',e=>{if(skip)e.preventDefault()});
+svg.addEventListener('click',e=>{if(skip){skip=false;return}const g=e.target.closest('.dn');if(g&&!adding)openEd(g)});
+$('dims').addEventListener('keydown',e=>{const g=e.target.closest('.dn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEd(g)}});
+ed.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeEd(true)}else if(e.key==='Escape')closeEd(false)});
+ed.addEventListener('blur',()=>closeEd(true));
+$('addw').onclick=e=>{note='';setAdd(adding==='win'?false:'win',e);render()};
+$('mdoor').onclick=e=>{note='';setAdd(adding==='door'?false:'door',e);render()};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(adding){note='';setAdd(false);render()}else if(cur&&!SOLO&&!busy&&!$('ask').open&&!e.target.matches('input,select')&&!drag)leave()});
+document.querySelector('aside').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){enter(g.dataset.go);return}const b=e.target.closest('button');if(!b)return;if(!cur){clickFloor(b);return}
+  if(b.id==='wf'||b.id==='wp'){note='';act(()=>{const k=sel;S.w[k]=b.id[1];settle();if(S.win&&S.w[k]==='f')S.win=[...S.win,...autoWin(k).filter(z=>!S.win.some(q=>q.k===k&&q.r===z.r))]});return}
+  if(b.id==='door'){const base=JSON.stringify(S),k=sel,v=k==='W'||k==='E',L=v?S.c[3]-S.c[1]-ths('y'):S.c[2]-S.c[0]-ths('x');S.door={k,p:L/2};soloFrame();note='';relayout(base);return}
+  if(b.dataset.shape){const k=b.dataset.shape;if((S.shape||'rect')===k)return;const base=JSON.stringify(S);S.shape=k;S.nw=S.nd=S.sw=S.bd=null;S.door=k==='rect'?{k:'E',p:2}:{k:'S',p:k==='T'?99:1.5};S.win=null;S.L={};S.g=null;S.n={};soloFrame();if(k==='T')S.door.p=(S.reg[1].w)/2;soloFrame();note='';relayout(base);return}
+  if(b.dataset.circ){setCirc(b.dataset.circ);return}if(b.dataset.lay!=null){const z=found[+b.dataset.lay];note='';act(()=>use(z));return}if(b.id==='laysearch'){searchOnly();return}if(b.id==='lockb'){toggleLock(cur);render();return}
+  if(b.dataset.del){removeRoom(b.dataset.del);return}
+  if(b.dataset.r){sel=b.dataset.r;note='';render()}
+  else if(b.id==='sua'||b.id==='dc'){note='';act(()=>{S[b.id]=!S[b.id];if(S[b.id]){solve();applyRules()}})}
+  else if(b.dataset.sep){const[u,v]=b.dataset.sep.split('|');note='';if(sepd(u,v)!==!!b.dataset.on)act(()=>toggleSep(u,v))}
+  else if(b.id==='lk')askLocks(relayout);
+  else if(b.id==='rd')removeRoom(sel);
+  else if(b.id==='addr'){const o=$('types').hidden;$('types').hidden=!o;b.setAttribute('aria-expanded',o)}
+  else if(b.dataset.t){$('types').hidden=true;$('addr').setAttribute('aria-expanded',false);addRoom(b.dataset.t)}
+  else if(b.id==='vd'){note='';act(()=>delWin(sel))}
+  else if(b.id==='va'){const k=sel;act(()=>addWin(k))}
+  else if(b.id[0]==='k'){const g=gov(nodes[sel],b.id[1]);note='';act(()=>setLock(sel,b.id[1],!S.n[g.id].k))}});
+document.querySelector('aside').addEventListener('change',e=>{const id=e.target.id;if(!cur){changeFloor(e.target);return}if(id==='nm'){const v=e.target.value;note='';act(()=>rename(sel,v));return}if(id==='ty'){setType(sel,e.target.value);return}const v=parseFloat(e.target.value.replace(',','.'));
+  if(!(v>=0)){note='Type a number, for example 3,20.';render();return}
+  if(id==='dp'){const base=JSON.stringify(S);S.door.p=v;soloFrame();note='';relayout(base);return}
+  if(['nw','nd','sw','bd','cx','cy'].includes(id)&&S.shape&&S.shape!=='rect'){const base=JSON.stringify(S);if(id[0]==='c')setTotal(id[1],v,-1);else{S[id]=v;soloFrame()}solve();if(misfit||!doorOk(R[entryId()])){note='';relayout(base);return}undo.push(base);redo=[];note='';render();return}
+  note='';act(()=>{if(id[0]==='v'){const z=allWins().find(z=>z.i===sel);id==='vw'?setWin(sel,z.p,v):setWin(sel,start(z.k)+v,z.w)}
+    else if(id[0]==='t'){const t=clamp(v,.05,1);if(t!==v)note='Wall thickness must be between 0,05 and 1,00 m.';S.t[id[1]]=t;settle()}
+    else if(id==='cx'||id==='cy')setTotal(id[1],v,-1);else if(['nw','nd','sw','bd'].includes(id)){S[id]=v;soloFrame()}
+    else if(id[0]==='d')setDim(nodes[sel],id[1],v);else S.m[sel][id==='ma'?0:1]=v})});
+const step=(from,to)=>{if(!from.length||drag||busy)return;if(!cur){to.push(JSON.stringify(B));B=JSON.parse(from.pop());note='';render(true);return}to.push(JSON.stringify(S));S=fix(JSON.parse(from.pop()));note='';render()};
+$('undo').onclick=()=>step(undo,redo);$('redo').onclick=()=>step(redo,undo);
+for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',b.dataset.lang===LANG);b.onclick=()=>setLang(b.dataset.lang)}
+$('next').onclick=nextLayout;$('fnext').onclick=floorNext;$('fitv').onclick=()=>render(true);$('reset').onclick=()=>{note='';sel=null;if(!cur){actFloor(()=>{B=newFloor()});render(true)}else resetUnit()};$('back').onclick=leave;
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.matches('input'))return;const k=e.key.toLowerCase();
+  if(k==='z'){e.preventDefault();e.shiftKey?step(redo,undo):step(undo,redo)}else if(k==='y'){e.preventDefault();step(redo,undo)}});
+$('types').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='ent').map(([k,t])=>`<button data-t="${k}">${t.name}</button>`).join('');
+B=newFloor();
+/* First plan: a 10 × 7 m flat with party walls east and west and the front door on the east one; rooms by size, as for any apartment. */
+async function soloStart(){let ok=false;await busyDo(async()=>{const c=[0,0,10,7],U=(10-.5)*(7-.6);
+  for(let lv=levelOf(U);lv<PROG.length&&!ok;lv++){const r=program(lv),e=r.find(q=>q.type==='ent'),h=r.find(q=>q.type==='hall');
+    S={r,c:[...c],t:{f:.3,p:.25,i:.1},w:{N:'f',S:'f',E:'p',W:'p'},door:{k:'E',p:2},win:null,sep:h?[[h.id,e.id]]:[[e.id,r[0].id]],circ:h?'corr':'open',L:{},dc:false,sua:false,g:null,n:{},m:Object.fromEntries(r.map(q=>[q.id,copy(TYPES[q.type].m)]))};R={};built='';soloFrame();
+    await search();if(found.length){use(found[0]);foundKey=layKey();ok=true}}});B.u.U.S=S;return ok}
+const load=async d=>{cur='U';B={acc:'core',n:1,u:{U:{name:null,S:null}}};let s0=null;try{s0=JSON.parse(localStorage.getItem(SKEY))}catch{}
+  if(s0?.r&&s0.c&&s0.door){S=s0;B.u.U.S=S;soloFrame();render(true);searchOnly()}else{await soloStart();render(true)}};
+window.claude?.hot?.ready?window.claude.hot.ready(load):load(window.claude?.hot?.data);
+const ro=new ResizeObserver(()=>render());ro.observe(svg);
+}
+</script><script>(()=>{const L=document.getElementById('lays'),st=document.querySelector('.stage');st.after(L)})();</script></body></html>

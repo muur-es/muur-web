@@ -53,7 +53,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mark { display: inline-block; height: 100%; width: auto; aspect-ratio: 142.56 / 29.7; overflow: visible; vertical-align: baseline; }
 .logo { grid-column: 1 / 4; justify-self: start; line-height: 1; text-decoration: none; color: var(--fg); }
 .logo .mark { height: 14px; }
-nav.main { grid-column: 7 / 11; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); }
+nav.main { grid-column: 6 / 11; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--g); }
 nav.main a { justify-self: start; text-decoration: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
 nav.main a:hover { color: var(--fg); }
 .head-end { grid-column: 11 / 13; justify-self: end; display: flex; align-items: baseline; gap: 16px; margin-right: -7px; }
@@ -298,3 +298,14 @@ button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 899px) { .legal-body { grid-column: 1 / 13; } }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* ---------- renovation planner: "under construction" notice */
+.soon { width: min(520px, calc(100vw - 32px)); padding: 32px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--fg); }
+.soon::backdrop { background: rgba(31, 23, 22, .45); }
+.soon h2 { font-size: 26px; line-height: 1.15; margin: 0 0 14px; }
+.soon p { margin: 0 0 26px; }
+.soon-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.soon-cta { color: var(--fg); border: 1px solid var(--fg); padding: 13px 18px; border-radius: 0; }
+.soon-cta:hover { background: var(--fg); color: var(--bg); }
+.soon-close { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; }
+.soon-close:hover { color: var(--fg); }

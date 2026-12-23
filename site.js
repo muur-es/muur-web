@@ -20,6 +20,10 @@ const I18N = {
   "nav.services": "Services",
   "nav.studio": "Practice",
   "nav.contact": "Contact",
+  "nav.planner": "Planner",
+  "soon.title": "Renovation planner",
+  "soon.text": "This tool is under construction and will be available soon. Meanwhile, tell us about your project and we will help you plan it.",
+  "soon.cta": "Talk to us about your project",
   "nav.menu": "Menu",
   "nav.close": "Close",
   "hero.title": "Houses and renovations in the Valencia region.",
@@ -146,6 +150,10 @@ const I18N = {
   "nav.services": "Diensten",
   "nav.studio": "Studio",
   "nav.contact": "Contact",
+  "nav.planner": "Planner",
+  "soon.title": "Verbouwplanner",
+  "soon.text": "Deze tool is nog in aanbouw en komt binnenkort beschikbaar. Vertel ons intussen over je project, dan helpen we je het te plannen.",
+  "soon.cta": "Vertel ons over je project",
   "nav.menu": "Menu",
   "nav.close": "Sluiten",
   "hero.title": "Woningen en verbouwingen in de regio Valencia.",
@@ -272,6 +280,10 @@ const I18N = {
   "nav.services": "Servicios",
   "nav.studio": "Estudio",
   "nav.contact": "Contacto",
+  "nav.planner": "Planificador",
+  "soon.title": "Planificador de reformas",
+  "soon.text": "La herramienta está en construcción y muy pronto estará disponible. Mientras tanto, cuéntanos tu proyecto y te ayudamos a plantearlo.",
+  "soon.cta": "Habla con nosotros de tu proyecto",
   "nav.menu": "Menú",
   "nav.close": "Cerrar",
   "hero.title": "Viviendas y reformas en la Comunidad Valenciana.",
@@ -444,6 +456,19 @@ function optical() {
 
 document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 applyLang(LANG);
+
+/* Renovation planner: under construction for visitors. Opening any page once with ?pruebas marks this browser for
+   testing, and the menu link then opens the tool; ?pruebas=off removes the mark. */
+(() => {
+  const K = "muur-pruebas", dlg = document.getElementById("planner-soon");
+  try { const q = new URLSearchParams(location.search); if (q.has("pruebas")) { if (q.get("pruebas") === "off") localStorage.removeItem(K); else localStorage.setItem(K, "1"); } } catch (e) {}
+  const tester = () => { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } };
+  document.querySelectorAll("[data-planner]").forEach(a => a.addEventListener("click", e => {
+    if (tester() || !dlg || !dlg.showModal) return;
+    e.preventDefault(); e.stopPropagation(); dlg.showModal();
+  }));
+  if (dlg) dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+})();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(optical);
 let _ot; addEventListener("resize", () => { clearTimeout(_ot); _ot = setTimeout(optical, 120); });
 
