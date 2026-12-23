@@ -519,13 +519,13 @@ if (form) form.addEventListener("submit", e => {
 /* home, large screens. It opens with the logo alone, in black. With the first scroll the logo turns white, the
    first image appears centred behind it and the text arrives word by word at the foot; it dissolves about four
    wheel steps later. The images grow with the scroll until they fill the screen; the logo keeps its size and place.
-   While it waits in black, the logo beats like a calm heart. Phones and tablets: one still image with the logo over it. */
+   Phones and tablets: one still image with the logo over it. */
 const wall = document.getElementById("wall");
 if (wall) {
   const stick = wall.querySelector(".wall-stick"), opening = document.getElementById("opening"), man = document.getElementById("manifesto");
-  const marks = wall.querySelectorAll(".wordmark"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const LOGO_RATIO = 142.56 / 29.7;
-  const COLS = 6;          // width of the logo on arrival, in grid columns
+  const COLS = 5;          // width of the logo on arrival, in grid columns
   const CLIP_W = 3.25;     // share of the scroll for each clip, in images
   const END = 0.9;         // share of the scroll after which the final clip stays
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -613,22 +613,6 @@ if (wall) {
   };
   const update = () => { if (!large()) words.forEach(n => n.style.opacity = ""); measure(); render(); };
 
-  /* ---- heartbeat: two strokes and a pause, BPM times a minute, only while the logo waits in black */
-  const BPM = 44, SWELL = 0.014;
-  const stroke = (t, at) => { const d = t - at; return Math.exp(-((d / (d < 0 ? 0.05 : 0.1)) ** 2)); };
-  let force = 1, phase = 0.7, lastT = 0;
-  const beat = now => {
-    requestAnimationFrame(beat);
-    const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-    if (!dt || reduce.matches) return;
-    const on = stick.classList.contains("top");
-    force += ((on ? 1 : 0) - force) * (1 - Math.exp(-dt / 0.15));      /* fades out as soon as the scroll starts */
-    if (!on && force < 0.001) { if (force) { force = 0; phase = 0.7; marks.forEach(k => k.style.transform = ""); } return; }
-    phase = (phase + dt * BPM / 60) % 1;
-    const s = 1 + SWELL * force * (stroke(phase, 0.13) + 0.5 * stroke(phase, 0.4));
-    marks.forEach(k => k.style.transform = `translate(-50%, -50%) scale(${s.toFixed(5)})`);
-  };
-
   split(); update();
   document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => { split(); update(); }));
   addEventListener("scroll", render, { passive: true });
@@ -637,5 +621,4 @@ if (wall) {
   reduce.addEventListener("change", update);
   opening.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", render, { once: true }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
-  requestAnimationFrame(beat);
 }
