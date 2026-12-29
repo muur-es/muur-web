@@ -121,10 +121,9 @@ nav.main a:hover { color: var(--fg); }
   /* order of the home page: opening and text, contact, work, services, practice, footer */
   main.home { display: flex; flex-direction: column; }
   main.home > #wall { order: 1; }
-  main.home > #contact { order: 2; }
-  main.home > #work { order: 3; }
-  main.home > #services { order: 4; }
-  main.home > #studio { order: 5; }
+  main.home > #texts { order: 2; }
+  main.home > #contact { order: 3; }
+  main.home > #work { order: 4; }
   main.home > .foot-band { order: 6; }
 }
 /* phones: the two first images (M_FIRST, M_SECOND in build.py) are not repeated in the mosaic */
@@ -296,6 +295,31 @@ button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 899px) { #contact { padding-bottom: 40px; } .foot-band { padding-top: 40px; } .foot-band .foot { margin-top: 0; padding-top: 0; border-top: 0; } }
 .form-privacy a { color: var(--brand-ink); }
 @media (max-width: 899px) { .legal-body { grid-column: 1 / 13; } }
+
+/* home: services and practice, with the type of the opening text */
+.text-scr { position: relative; height: 74vh; min-height: 460px; }
+.text-cols { position: absolute; left: var(--pl); right: var(--pr); bottom: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); align-items: start; font-size: clamp(16px, 1.22vw, 20px); line-height: 1.45; }
+.text-cols h3 { font-size: inherit; font-weight: 700; letter-spacing: 0; line-height: inherit; }
+.text-cols p { text-wrap: pretty; }
+.text-cols p + p { margin-top: 0.9em; }
+.text-cols a { color: inherit; text-decoration: none; display: block; }
+/* home: projects with the same gap in both directions */
+#work.mosaic { row-gap: var(--g); scroll-margin-top: calc(var(--hh) + var(--g)); }
+#work .tile { row-gap: 0; }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .texts { height: calc(100svh - var(--hh) + var(--run, 1900px)); }
+  .texts-pin { position: sticky; top: var(--hh); height: calc(100svh - var(--hh)); overflow: hidden; }
+  .text-scr { position: absolute; inset: 0; height: auto; min-height: 0; }
+  .text-scr.off { visibility: hidden; }
+  .text-cols { bottom: auto; top: 50%; transform: translateY(-50%); }
+  #work.mosaic { position: relative; z-index: 2; margin-top: calc(var(--lift, 0px) * -1); padding-top: 0; }
+}
+@media (max-width: 899px) {
+  .text-scr { height: auto; min-height: 0; padding: 48px var(--pr) 0 var(--pl); }
+  .text-scr:last-child { padding-bottom: 56px; }
+  .text-cols { position: static; grid-template-columns: minmax(0, 1fr); row-gap: 0.9em; font-size: 17px; }
+  #work .mrow { row-gap: var(--g); }
+}
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 

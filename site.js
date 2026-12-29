@@ -647,3 +647,61 @@ if (wall) {
   opening.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", render, { once: true }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
 }
+/* Services and practice, after the opening: same type and same behaviour as its text. On large screens both appear in the
+   middle of the screen, one after the other. Services dissolve word by word; the practice stays, and the projects come up
+   to one row gap below it; from there everything moves together. */
+const texts = document.getElementById("texts");
+if (texts) {
+  const HEAD = 64, RUN = 1900, STUDIO = 1380;   /* RUN: scroll with the texts still. STUDIO: point where the practice can be read */
+  const pinned = texts.querySelector(".texts-pin"), scr = [...texts.querySelectorAll(".text-scr")], work = document.getElementById("work");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)"), live = () => innerWidth >= 900 && !reduce.matches;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  let sets = [];
+  const split = () => { sets = scr.map(s => {
+    s.querySelectorAll("h3, p").forEach(p => {
+      const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+      while (tw.nextNode()) if (!tw.currentNode.parentNode.classList.contains("w")) nodes.push(tw.currentNode);
+      nodes.forEach(n => n.replaceWith(...n.textContent.split(/(\s+)/).filter(Boolean).map(x => {
+        if (!x.trim()) return x;
+        const w = document.createElement("span"); w.className = "w"; w.textContent = x; return w;
+      })));
+    });
+    const words = [...s.querySelectorAll(".w")], o = words.map((_, i) => i);
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    return { s, words, order: o.map(i => i / o.length) };
+  }); };
+  const lay = () => {
+    if (!live()) return;
+    const gap = parseFloat(getComputedStyle(work).rowGap) || 24, half = scr[1].querySelector(".text-cols").offsetHeight / 2;
+    texts.style.setProperty("--run", RUN + "px");
+    work.style.setProperty("--lift", Math.max(0, pinned.offsetHeight / 2 - half - gap).toFixed(1) + "px");
+  };
+  const render = () => {
+    const on = live(), st = (HEAD - texts.getBoundingClientRect().top) / 100;   /* wheel steps of 100 px since the texts filled the screen */
+    sets.forEach(({ s, words, order }, k) => {
+      const from = k ? 10.4 : -3, until = k ? Infinity : 6;
+      s.classList.toggle("off", on && (st < from || st > until + 4.4));
+      words.forEach((n, i) => {
+        const v = !on ? 1 : clamp((st - from - order[(i * 7) % order.length] * (k ? 1.8 : 0.9)) / 0.4) * (1 - clamp((st - until - order[i] * 3.7) / 0.6));
+        n.style.opacity = v === 1 ? "" : v;
+      });
+    });
+  };
+  const update = () => { lay(); render(); };
+  /* the two texts share one place, so their links go to the moment when each one can be read */
+  const goTo = id => { scrollTo({ top: texts.getBoundingClientRect().top + scrollY - HEAD + (id === "studio" ? STUDIO : 0), behavior: "instant" }); };
+  const isText = h => h === "#services" || h === "#studio";
+  document.querySelectorAll('a[href="#services"], a[href="#studio"]').forEach(a => a.addEventListener("click", e => {
+    if (!live()) return;
+    e.preventDefault(); const h = a.getAttribute("href"); history.pushState(null, "", h); goTo(h.slice(1));
+  }));
+  const fromHash = () => { if (live() && isText(location.hash)) goTo(location.hash.slice(1)); };
+  addEventListener("popstate", fromHash);
+  addEventListener("load", () => { update(); if (!_moved) fromHash(); });
+  split(); update();
+  document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => { split(); update(); }));
+  addEventListener("scroll", render, { passive: true });
+  addEventListener("resize", update);
+  reduce.addEventListener("change", update);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+}
