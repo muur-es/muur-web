@@ -60,8 +60,10 @@ const I18N = {
   "f.send": "Send",
   "f.note": "",
   "f.sending": "Sending…",
-  "f.sent": "Thank you. Your message has been sent and we will get back to you.",
+  "f.sent": "Thank you for your message. We will reply as soon as possible.",
   "f.need": "Please add your email so we can reply.",
+  "f.bad": "Please check your email.",
+  "f.need.s": "Please add your email.",
   "f.error": "The message could not be sent. Please write to architecture@muur.es.",
   "foot.privacy": "Privacy",
   "foot.legal": "Legal notice",
@@ -165,8 +167,10 @@ const I18N = {
   "f.send": "Versturen",
   "f.note": "",
   "f.sending": "Versturen…",
-  "f.sent": "Dank je. Je bericht is verzonden en we nemen contact met je op.",
+  "f.sent": "Bedankt voor je bericht. We antwoorden zo snel mogelijk.",
   "f.need": "Vul je e-mailadres in, zodat we kunnen antwoorden.",
+  "f.bad": "Controleer je e-mailadres.",
+  "f.need.s": "Vul je e-mailadres in.",
   "f.error": "Het bericht kon niet worden verzonden. Schrijf ons op architecture@muur.es.",
   "foot.privacy": "Privacy",
   "foot.legal": "Juridisch",
@@ -270,8 +274,10 @@ const I18N = {
   "f.send": "Enviar",
   "f.note": "",
   "f.sending": "Enviando…",
-  "f.sent": "Gracias. Tu mensaje se ha enviado y te responderemos.",
+  "f.sent": "Gracias por tu mensaje. Te responderemos lo antes posible.",
   "f.need": "Añade tu email para que podamos responderte.",
+  "f.bad": "Revisa tu email.",
+  "f.need.s": "Añade tu email, por favor.",
   "f.error": "No se ha podido enviar el mensaje. Escríbenos a architecture@muur.es.",
   "foot.privacy": "Privacidad",
   "foot.legal": "Aviso legal",
@@ -426,18 +432,39 @@ document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () =
   try { navigator.clipboard.writeText(txt).then(() => show("copied"), fallback); } catch (e) { fallback(); }
 }));
 
+/* screens without a cursor: each project photograph takes its colour as it reaches the middle of the screen */
+if (!matchMedia("(hover: hover)").matches) {
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("color", e.isIntersecting)), { rootMargin: "-50% 0px -50% 0px" });
+  document.querySelectorAll("#work .tile").forEach(t => io.observe(t));
+}
+
 /* contact form: sent to Netlify Forms without leaving the page */
 const form = document.getElementById("enquiry");
+/* email missing: the request appears on its own line, and the visitor writes over it. Email incomplete: what is written
+   stays and the request appears beside the name of the field. Both go away on writing */
+function askEmail(email) {
+  const hint = document.getElementById("email-hint"), empty = !email.value.trim(), k = !empty ? "f.bad" : email.clientWidth < 460 ? "f.need.s" : "f.need";
+  if (empty) { email.value = ""; email.dataset.i18nPh = k; email.placeholder = tr(k); }
+  hint.dataset.i18n = k; hint.textContent = tr(k); hint.classList.toggle("sr-only", empty);
+  email.classList.add("ask"); email.focus();
+  email.addEventListener("input", () => { email.classList.remove("ask"); email.placeholder = ""; delete email.dataset.i18nPh; hint.textContent = ""; delete hint.dataset.i18n; }, { once: true });
+}
+
+/* the thank-you takes the place of the button until the visitor writes again */
+if (form) form.addEventListener("input", () => {
+  if (!form.classList.contains("sent")) return;
+  const note = document.getElementById("form-note"); form.classList.remove("sent"); note.textContent = ""; delete note.dataset.i18n;
+});
 if (form) form.addEventListener("submit", e => {
   e.preventDefault();
   const note = document.getElementById("form-note"), btn = form.querySelector('button[type="submit"]');
   const say = k => { note.dataset.i18n = k; note.textContent = tr(k); };
   const email = form.querySelector('input[name="email"]');
-  if (!email.value.trim() || !email.checkValidity()) { say("f.need"); email.focus(); return; }
+  if (!email.value.trim() || !email.checkValidity()) { askEmail(email); return; }
   say("f.sending"); btn.disabled = true;
   fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
                body: new URLSearchParams(new FormData(form)).toString() })
-    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); })
+    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); form.classList.add("sent"); })
     .catch(() => say("f.error"))
     .finally(() => { btn.disabled = false; });
 });
