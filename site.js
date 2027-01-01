@@ -1,11 +1,4 @@
 // muur site script
-/* Cal.com booking popup: buttons with data-cal-link open the calendar (code from Cal.com, element-click embed) */
-(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-Cal("init", "sesion", { origin: "https://app.cal.com" });
-Cal.config = Cal.config || {};
-Cal.config.forwardQueryParams = true;
-Cal.ns.sesion("ui", { theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#6b2e2a" } }, hideEventTypeDetails: true, layout: "month_view" });
-
 /* every page opens at the top, unless the link points to a section (#work, #contact) */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 let _moved = false;   // once the visitor scrolls, never jump back
@@ -48,46 +41,21 @@ const I18N = {
   "studio.p1": "<strong>muur</strong> is an architecture practice in Valencia. We have 14 years of experience and have worked on projects in Spain, the United Kingdom, the Netherlands and South America.",
   "studio.p2": "We work in Spanish, English and (a little) Dutch.",
   "contact.text": "Tell us what you want to do and where, and we will call you for a first conversation.",
-  "ch.email": "Email",
-  "ch.phone": "Phone",
-  "ch.wa": "WhatsApp",
   "copy": "Copy",
   "copy.tel": "Copy phone number",
   "copy.mail": "Copy email address",
-  "book": "Book a call",
-  "book.n1": "30-minute video call",
-  "book.n2": "Free, no obligation.",
   "copied": "Copied",
   "selected": "Selected",
-  "f.type": "What do you need?",
   "f.name": "Name",
   "f.email": "Email",
-  "f.inv": "Planned investment",
-  "i1": "Up to €50,000",
-  "i2": "€50,000 – 100,000",
-  "i3": "€100,000 – 250,000",
-  "i4": "€250,000 – 500,000",
-  "i5": "More than €500,000",
-  "b0": "Select",
-  "loc.s0": "Where is the project?",
-  "loc.s1": "Where do you want to build?",
-  "loc.s2": "Where is the home?",
-  "loc.s3": "Where is the plot or property?",
-  "loc.s4": "Where is the property?",
-  "f.prov": "Province",
-  "f.muni": "Municipality",
-  "f.stage": "What stage is your project at?",
-  "st.s1.1": "Looking for a plot",
-  "st.s1.2": "Plot in view (offer or deposit)",
-  "st.s1.3": "I already own the plot",
-  "st.s1.4": "I have a design and need site supervision",
-  "st.s2.1": "Looking for a home",
-  "st.s2.2": "Home in view (offer or deposit)",
-  "st.s2.3": "I already own the home",
-  "st.s3.1": "Thinking about buying",
-  "st.s3.2": "It's already mine",
+  "f.type": "Type of project",
+  "ty1": "New build",
+  "ty2": "Renovation",
+  "ty3": "Feasibility study",
+  "ty4": "Technical services",
+  "ty5": "Other",
   "f.msg": "Message",
-  "f.msg.ph": "What would you like to do, and when?",
+  "f.msg.ph": "Tell us what you have in mind",
   "f.privacy": "We use your details only to answer your enquiry. More in our <a href=\"privacidad.html\">privacy policy</a> (in Spanish).",
   "f.send": "Send",
   "f.note": "",
@@ -178,46 +146,21 @@ const I18N = {
   "studio.p1": "<strong>muur</strong> is een architectenbureau in Valencia. We hebben 14 jaar ervaring en hebben gewerkt aan projecten in Spanje, het Verenigd Koninkrijk, Nederland en Zuid-Amerika.",
   "studio.p2": "We werken in het Spaans, Engels en (een beetje) Nederlands.",
   "contact.text": "Vertel ons wat je wilt doen en waar, dan bellen we je voor een eerste gesprek.",
-  "ch.email": "E-mail",
-  "ch.phone": "Telefoon",
-  "ch.wa": "WhatsApp",
   "copy": "Kopieer",
   "copy.tel": "Kopieer telefoonnummer",
   "copy.mail": "Kopieer e-mailadres",
-  "book": "Plan een call",
-  "book.n1": "Videogesprek van 30 minuten",
-  "book.n2": "Gratis en vrijblijvend.",
   "copied": "Gekopieerd",
   "selected": "Geselecteerd",
-  "f.type": "Waar ben je naar op zoek?",
   "f.name": "Naam",
   "f.email": "E-mail",
-  "f.inv": "Geplande investering",
-  "i1": "Tot € 50.000",
-  "i2": "€ 50.000 – 100.000",
-  "i3": "€ 100.000 – 250.000",
-  "i4": "€ 250.000 – 500.000",
-  "i5": "Meer dan € 500.000",
-  "b0": "Kies",
-  "loc.s0": "Waar is het project?",
-  "loc.s1": "Waar wil je bouwen?",
-  "loc.s2": "Waar staat de woning?",
-  "loc.s3": "Waar ligt de kavel of woning?",
-  "loc.s4": "Waar staat het pand?",
-  "f.prov": "Provincie",
-  "f.muni": "Gemeente",
-  "f.stage": "In welke fase is je project?",
-  "st.s1.1": "Op zoek naar een kavel",
-  "st.s1.2": "Kavel op het oog (bod of aanbetaling)",
-  "st.s1.3": "Ik heb de kavel al",
-  "st.s1.4": "Ik heb een ontwerp en zoek bouwdirectie",
-  "st.s2.1": "Op zoek naar een woning",
-  "st.s2.2": "Woning op het oog (bod of aanbetaling)",
-  "st.s2.3": "Ik heb de woning al",
-  "st.s3.1": "Ik overweeg te kopen",
-  "st.s3.2": "Het is al van mij",
+  "f.type": "Soort project",
+  "ty1": "Nieuwbouw",
+  "ty2": "Renovatie",
+  "ty3": "Haalbaarheidsstudie",
+  "ty4": "Technische diensten",
+  "ty5": "Anders",
   "f.msg": "Bericht",
-  "f.msg.ph": "Wat wil je doen, en wanneer?",
+  "f.msg.ph": "Vertel ons wat je in gedachten hebt",
   "f.privacy": "We gebruiken je gegevens alleen om je aanvraag te beantwoorden. Meer in ons <a href=\"privacidad.html\">privacybeleid</a> (in het Spaans).",
   "f.send": "Versturen",
   "f.note": "",
@@ -226,7 +169,7 @@ const I18N = {
   "f.need": "Vul je e-mailadres in, zodat we kunnen antwoorden.",
   "f.error": "Het bericht kon niet worden verzonden. Schrijf ons op architecture@muur.es.",
   "foot.privacy": "Privacy",
-  "foot.legal": "Juridische informatie",
+  "foot.legal": "Juridisch",
   "p.all": "Alle projecten",
   "p.next": "Volgend project",
   "p.cta.title": "Plannen om te bouwen of te verbouwen?",
@@ -308,46 +251,21 @@ const I18N = {
   "studio.p1": "<strong>muur</strong> es un estudio de arquitectura en Valencia. Tenemos 14 años de experiencia y hemos trabajado en proyectos en España, Reino Unido, Países Bajos y Sudamérica.",
   "studio.p2": "Trabajamos en español, inglés y (un poco de) holandés.",
   "contact.text": "Cuéntanos qué quieres hacer y dónde, y te llamamos para una primera conversación.",
-  "ch.email": "Email",
-  "ch.phone": "Teléfono",
-  "ch.wa": "WhatsApp",
   "copy": "Copiar",
   "copy.tel": "Copiar teléfono",
   "copy.mail": "Copiar email",
-  "book": "Pedir cita",
-  "book.n1": "Videollamada de 30 minutos",
-  "book.n2": "Gratis y sin compromiso.",
   "copied": "Copiado",
   "selected": "Seleccionado",
-  "f.type": "¿Qué necesitas?",
   "f.name": "Nombre",
   "f.email": "Email",
-  "f.inv": "Inversión prevista",
-  "i1": "Hasta 50.000 €",
-  "i2": "50.000 – 100.000 €",
-  "i3": "100.000 – 250.000 €",
-  "i4": "250.000 – 500.000 €",
-  "i5": "Más de 500.000 €",
-  "b0": "Selecciona",
-  "loc.s0": "¿Dónde está el proyecto?",
-  "loc.s1": "¿Dónde quieres construir?",
-  "loc.s2": "¿Dónde está la vivienda?",
-  "loc.s3": "¿Dónde está el terreno o la vivienda?",
-  "loc.s4": "¿Dónde está el inmueble?",
-  "f.prov": "Provincia",
-  "f.muni": "Municipio",
-  "f.stage": "¿En qué fase está tu proyecto?",
-  "st.s1.1": "Buscando terreno",
-  "st.s1.2": "Terreno en vista (oferta o arras)",
-  "st.s1.3": "Ya tengo el terreno",
-  "st.s1.4": "Tengo proyecto, busco dirección de obra",
-  "st.s2.1": "Buscando vivienda",
-  "st.s2.2": "Vivienda en vista (oferta o arras)",
-  "st.s2.3": "Ya tengo la vivienda",
-  "st.s3.1": "Estoy valorando comprar",
-  "st.s3.2": "Ya es mío",
+  "f.type": "Tipo de proyecto",
+  "ty1": "Obra nueva",
+  "ty2": "Reforma",
+  "ty3": "Estudio de viabilidad",
+  "ty4": "Servicios técnicos",
+  "ty5": "Otros",
   "f.msg": "Mensaje",
-  "f.msg.ph": "¿Qué te gustaría hacer y para cuándo?",
+  "f.msg.ph": "Háblanos sobre lo que tienes en mente",
   "f.privacy": "Usamos tus datos solo para responder a tu consulta. Más información en la <a href=\"privacidad.html\">política de privacidad</a>.",
   "f.send": "Enviar",
   "f.note": "",
@@ -415,6 +333,10 @@ function getLang() {
 let LANG = getLang();
 function tr(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
 function applyLang(lang) {
+  /* the texts take more or less room in each language: what is on screen stays in its place */
+  const sec = scrollY > 0 && [...document.querySelectorAll("main > *")].find(x => { const r = x.getBoundingClientRect(); return r.height && r.bottom > innerHeight / 2; });
+  const was = sec && sec.getBoundingClientRect();
+  const hold = () => { const now = sec.getBoundingClientRect(), want = was.top < 0 ? was.top * now.height / was.height : was.top; if (Math.abs(now.top - want) > 0.5) scrollBy({ top: now.top - want, behavior: "instant" }); };
   LANG = lang;
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = tr(el.dataset.i18n); if (v.includes("<strong>") || v.includes("<a ")) el.innerHTML = v; else el.textContent = v; });
@@ -422,8 +344,8 @@ function applyLang(lang) {
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = tr(el.dataset.i18nAria); el.setAttribute("aria-label", v); if (el.hasAttribute("title")) el.title = v; });
   document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
   try { localStorage.setItem("muur-lang", lang); } catch (e) {}
-  if (typeof updateEnquiry === "function" && document.getElementById("f-stage")) updateEnquiry();
   optical();
+  if (sec) { hold(); requestAnimationFrame(hold); }
 }
 
 /* Optical alignment: each text block is shifted by its first glyph's real side-bearing,
@@ -485,10 +407,9 @@ if (menuBtn && mainNav) {
   addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 }
 
-/* services preselect the form */
+/* a click on a service chooses it in the form */
 document.querySelectorAll("[data-service]").forEach(a => a.addEventListener("click", () => {
-  const r = document.querySelector('input[name="ptype"][value="' + a.dataset.service + '"]');
-  if (r) { r.checked = true; updateEnquiry(); }
+  const f = document.getElementById("f-type"); if (f) f.selectedIndex = +a.dataset.service.slice(1);
 }));
 
 /* copy buttons */
@@ -505,26 +426,6 @@ document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () =
   try { navigator.clipboard.writeText(txt).then(() => show("copied"), fallback); } catch (e) { fallback(); }
 }));
 
-/* contact form: location, stage and investment adapt to the chosen service */
-function updateEnquiry() {
-  const STAGES = { s1: 4, s2: 3, s3: 2 };   /* number of stage options per service */
-  const ST_ES = I18N.es;                     /* values are sent in Spanish so the inbox reads the same in any language */
-  const f = document.getElementById("enquiry"); if (!f) return;
-  const c = f.querySelector('input[name="ptype"]:checked'), sv = c ? c.value : "";
-  const locLabel = document.getElementById("f-loc-label");
-  locLabel.dataset.i18n = "loc." + (sv || "s0"); locLabel.textContent = tr(locLabel.dataset.i18n);
-  const stF = document.getElementById("fld-stage"), st = document.getElementById("f-stage"), n = STAGES[sv] || 0;
-  const prev = st.value;
-  st.innerHTML = ""; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = tr("b0"); st.appendChild(o0);
-  for (let i = 1; i <= n; i++) { const o = document.createElement("option"); const k = "st." + sv + "." + i; o.value = ST_ES[k]; o.textContent = tr(k); st.appendChild(o); }
-  st.value = [...st.options].some(o => o.value === prev) ? prev : "";
-  stF.hidden = !n; st.disabled = !n;
-  const invF = document.getElementById("fld-inv"), inv = document.getElementById("f-inv"), showInv = !sv || sv === "s1" || sv === "s2";
-  invF.hidden = !showInv; inv.disabled = !showInv; if (!showInv) inv.value = "";
-}
-document.querySelectorAll('input[name="ptype"]').forEach(r => r.addEventListener("change", updateEnquiry));
-updateEnquiry();
-
 /* contact form: sent to Netlify Forms without leaving the page */
 const form = document.getElementById("enquiry");
 if (form) form.addEventListener("submit", e => {
@@ -536,7 +437,7 @@ if (form) form.addEventListener("submit", e => {
   say("f.sending"); btn.disabled = true;
   fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
                body: new URLSearchParams(new FormData(form)).toString() })
-    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); updateEnquiry(); })
+    .then(r => { if (!r.ok) throw new Error(r.status); say("f.sent"); form.reset(); })
     .catch(() => say("f.error"))
     .finally(() => { btn.disabled = false; });
 });
